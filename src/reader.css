@@ -35,7 +35,6 @@
 .last-update::before {content:"";background:#31856e;width:6px;height:6px;border-radius:100%;flex:none}
 .last-update.stale::before {background:#b77921}
 .balance-card .hero-art {position:absolute;width:45%;right:-1%;bottom:8%;z-index:-1;transform:rotate(3deg)}
-[data-skin=sky] .balance-card .hero-art {bottom:9%;width:43%;right:0;transform:rotate(5deg)}
 .balance-card .cloud-trail {position:absolute;bottom:7%;left:48%;z-index:-1;color:var(--decor)}
 .no-art .balance-card>*:not(.hero-art),.balance-card.long-balance>*:not(.hero-art,.hero-star,.cloud-trail) {width:100%}
 .long-balance #reader-balance {font-size:clamp(1.65rem,7vw,2rem)}

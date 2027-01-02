@@ -26,12 +26,13 @@ async function outfit(p,k,install=false){
     if(install&&pack){
         await p.setInputFiles('#snow-file',pack);
         await p.waitForFunction(()=>document.querySelector('#snow-note').textContent.includes('装好'));
+        for(const id of ['page','slip'])assert.equal(await p.locator('#'+id+'-skins [data-wear]:visible').count(),5);
     }
-    for(const id of ['page','slip'])await p.click('#'+id+'-skins [data-wear='+k+']');
+    for(const id of ['page','slip'])await p.click(pack?'#'+id+'-skins [data-wear='+k+']':'#'+id+'-plain');
     await p.click('#save-look');
     await p.locator('#look-modal').waitFor({state:'hidden'});
     if(pack)await p.waitForFunction(()=>document.documentElement.classList.contains('snow-art'));
-    await p.evaluate(async()=>{await document.fonts.ready;await decodeAsset(getComputedStyle(document.documentElement).getPropertyValue('--painting').split('"')[1]);});
+    await p.evaluate(async()=>{await document.fonts.ready;if(document.documentElement.classList.contains('snow-art'))await decodeAsset(getComputedStyle(document.documentElement).getPropertyValue('--painting').split('"')[1]);});
 }
 try{
     const m=client(db),config={clubName:'虚拟演练'};
@@ -57,14 +58,22 @@ try{
     const p=await open('reader','/#demo');
     const tap=selector=>p.locator(selector).first().tap();
     await p.locator('#reader-balance').waitFor();
+    assert.deepEqual(await p.evaluate(()=>['peach','bell','sky'].map(k=>{
+        const old=readLook({page:k,slip:k,face:'serif',scale:'130',frame:false});
+        return [old.page,old.slip,old.face,old.scale,old.frame];
+    })),Array(3).fill(['plain','plain','serif','130',false]));
     await tap('[data-go=mine]');await tap('#my-look');
+    assert.equal(await p.locator('#page-skins [data-wear]:visible').count(),0);
     await outfit(p,'plum',true);await tap('[data-go=journal]');
-    for(const k of ['plum','mallow']){
-        if(k==='mallow'){
+    for(const k of pack?['plum','mallow','mist','fringe','veil']:['plain']){
+        if(pack&&k!=='plum'){
             await tap('[data-go=mine]');await tap('#my-look');
             await outfit(p,k);await tap('[data-go=journal]');
         }
         if(folder)await p.locator('#status-bar').waitFor({state:'hidden',timeout:3500}).catch(()=>{});
+        if(k==='fringe')assert(await p.evaluate(()=>Math.abs(
+            document.querySelector('#hide-balance').getBoundingClientRect().x-
+            document.querySelector('#reader-balance').getBoundingClientRect().x)<1));
         await snap(p,k);
         await tap('#my-journal-modes [value=expense]');
         await tap('#my-journal .journal-line');

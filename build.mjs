@@ -16,9 +16,8 @@ const entry = ['storage','data','manager','receipt','scenery','poster', ...share
     'matching','order-reader','batch','settlement','order-panel','workbench','orders','backup',
     'dispatch','accounts','cloud-store','cloud-owner','desk','app'];
 const base = ['base','workspace','dialogs','responsive'];
-const art = Object.fromEntries(['peach','bell','sky'].map(id=>[id,inline(id+'.webp','image/webp')]));
 function render(out, template, modules, css, parts) {
-    const script = ["'use strict';", 'const themeArt = '+JSON.stringify(art)+';',
+    const script = ["'use strict';", 'const themeArt = {};',
         ...modules.map(name => '// ' + name + '.js\n' + src(name + '.js'))].join('\n');
     new Script(script,{filename:out});
     for(const [,path] of src(template).matchAll(/<link [^>]*href="(assets\/[\w.-]+)"/g)){

@@ -114,8 +114,8 @@ async function reader(browser) {
     await p.waitForFunction(()=>document.querySelector('#slip-image img')?.naturalWidth>0);
     await p.locator('#slip-image img').waitFor();
     await tap('#slip-look');
-    await tap('#page-skins [data-wear=bell]');
-    await tap('#slip-skins [data-wear=sky]');
+    await tap('#page-plain');
+    await tap('#slip-plain');
     await tap('#save-look');
     await p.locator('#slip-image img').waitFor({state:'attached'});
     await p.waitForFunction(()=>document.querySelector('#slip-image img')?.naturalWidth>0);

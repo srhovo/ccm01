@@ -113,19 +113,19 @@ async function paintSouvenir(model,d) {
     const sans=titleFace,digits=slipFont('round');
     const spec=d.letterhead&&snowImages&&snowStyles[d.slip];
     const [art,bg,tail]=await Promise.all([
-        d.letterhead?decodeAsset(themeArt[d.slip]).catch(()=>null):null,
+        spec?decodeAsset(themeArt[d.slip]).catch(()=>null):null,
         d.photo?decodeAsset(d.photo).catch(()=>null):null,
-        spec?decodeAsset(snowImages[spec.foot]).catch(()=>null):null,
+        spec&&d.slip!=='mist'?decodeAsset(snowImages[snowStyles.mist.head]).catch(()=>null):null,
         roundReady(slipText(model))
     ]);
     const draw=[],width=384,x1=43,x2=341;
     const paint=(v,x,y,size,color=skin.ink,bold=500,align='left',font=sans)=>draw.push(c=>{
         c.textAlign=align;c.fillStyle=color;c.font=bold+' '+size+'px '+font;c.fillText(v,x,y);
     });
-    const center=(v,y,size,bold=600,color=skin.ink,face=titleFace,max=290)=>{
+    const center=(v,y,size,bold=600,color=skin.ink,face=titleFace,max=290,x=192)=>{
         ctx.font=bold+' '+size+'px '+face;
         const lines=wordLines(ctx,v,max);
-        for (const line of lines){paint(line,192,y,size,color,bold,'center',face);y+=size*1.4;}
+        for (const line of lines){paint(line,x,y,size,color,bold,'center',face);y+=size*1.4;}
         return y;
     };
     const dashed=y=>draw.push(c=>{
@@ -133,9 +133,12 @@ async function paintSouvenir(model,d) {
         for(const x of [27,357]){c.fillStyle=skin.tint;c.beginPath();c.arc(x,y,6.2,0,Math.PI*2);c.fill();}
     });
     const snow=Boolean(spec&&art);
-    let y=snow?182:art?146:62;
-    y=center(model.club||'俱乐部',y+4,19*f);
-    y=center(model.title+(model.demo?' · 示例':''),y-2,13*f,550,skin.main,sans);
+    const side=snow&&d.slip!=='mist';
+    const hx=side?(d.slip==='fringe'?262:122):192,hw=side?146:290;
+    let y=side?82:snow?182:62;
+    y=center(model.club||'俱乐部',y+4,19*f,650,skin.ink,titleFace,hw,hx);
+    y=center(model.title+(model.demo?' · 示例':''),y-2,13*f,550,skin.main,sans,hw,hx);
+    if(side)y=Math.max(y,171);
     if(model.state)y=center(model.state,y,13*f,600,skin.main,sans);
     dashed(y-1);
     y=center(model.unit,y+25*f,13*f,500,skin.main,sans);
@@ -207,25 +210,7 @@ async function paintSouvenir(model,d) {
         ctx.save();ctx.strokeStyle=skin.accent+'a0';ctx.setLineDash([1.5,3.8]);
         ctx.strokeRect(32,31,320,Math.ceil(y-35));ctx.restore();
     }
-    const star=(x,y,r)=>{
-        ctx.beginPath();ctx.fillStyle='#d39247';ctx.moveTo(x,y-r);
-        for(let i=0;i<4;i++){const a=i*Math.PI/2-Math.PI/2;ctx.quadraticCurveTo(x+Math.cos(a+.785)*r*.32,y+Math.sin(a+.785)*r*.32,x+Math.cos(a+Math.PI/2)*r,y+Math.sin(a+Math.PI/2)*r);}
-        ctx.fill();
-    };
-    if(snow){
-        snowPaper(ctx,art,tail,d,skin,y,bottom);
-        for(const side of [-1,1]){
-            star(192+side*110,87,5);star(192+side*121,71,2.4);
-            star(192+side*94,131,2.6);
-        }
-    }else if(art) {
-        ctx.drawImage(art,141,29,102,102);
-        for(const side of [-1,1]){
-            star(192+side*75,87,6);star(192+side*92,69,3);star(192+side*109,95,2.8);
-            ctx.strokeStyle=skin.accent;ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(192+side*75,104);
-            ctx.bezierCurveTo(192+side*93,122,192+side*121,86,192+side*132,100);ctx.stroke();
-        }
-    }
+    if(snow)snowPaper(ctx,art,tail,d,skin,y,bottom);
     for(const f of draw)f(ctx);
     if(cv.width===0||cv.height===0)throw new Error('当前设备无法生成完整图片');
     return cv;

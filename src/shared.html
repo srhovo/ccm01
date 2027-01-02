@@ -5,10 +5,10 @@
     <div class="snow-pack">
       <button id="install-snow" class="lavender">[icon:picture]导入主题包</button>
       <input type="file" id="snow-file" hidden>
-      <small id="snow-note" role="status">导入雪夜主题包，启用两套原图。图片只保存在本机。</small>
+      <small id="snow-note" role="status">导入雪夜主题包可选 5 套原图。仅存本机，两端分别导入。</small>
     </div>
-    <fieldset class="look-group"><legend>页面皮肤</legend><div class="look-picks" id="page-skins"></div></fieldset>
-    <fieldset class="look-group"><legend>小票样式</legend><div class="look-picks" id="slip-skins"></div></fieldset>
+    <fieldset class="look-group"><legend>页面皮肤</legend><button type="button" class="plain-pick" id="page-plain">默认素笺</button><div class="look-picks" id="page-skins"></div></fieldset>
+    <fieldset class="look-group"><legend>小票样式</legend><button type="button" class="plain-pick" id="slip-plain">默认素笺</button><div class="look-picks" id="slip-skins"></div></fieldset>
     <button class="text" id="paper-example" aria-haspopup="dialog">[icon:eye]看完整票面</button>
     <details class="fold" id="look-more"><summary>[icon:picture]背景和插画</summary>
       <div class="inside">
@@ -34,13 +34,6 @@
         <label class="tick"><input type="checkbox" data-look="frame">小票细边框</label>
         <label class="tick"><input type="checkbox" data-look="barcode">小票单号条码</label>
         <small>明细较多时会自动加长纸张。条码只含单号，分享时隐藏。</small>
-      </div>
-    </details>
-    <details class="fold"><summary>[icon:layers]主题体验</summary>
-      <div class="inside">
-        <p id="theme-status"></p>
-        <div class="row wrap"><button id="theme-claim" class="lavender"></button><button id="theme-restore">恢复体验</button></div>
-        <small>管理端和老板端分别保存本机装扮。仅做模拟，不会发起付款。</small>
       </div>
     </details>
     <p id="look-message" role="status" hidden class="warning"></p>

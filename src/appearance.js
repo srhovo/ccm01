@@ -2,17 +2,16 @@ const mediaPrefersStill = matchMedia('(prefers-reduced-motion: reduce)');
 const skins = {
     plum:{name:'紫夜醒狮',ink:'#362146',main:'#643c84',tint:'#e6dafd',wash:'#fff7fe',accent:'#b492d2',second:'#bea8ed'},
     mallow:{name:'樱糖铃铛',ink:'#472137',main:'#923958',tint:'#fcdeeb',wash:'#fff4f3',accent:'#d593ac',second:'#e0c1eb'},
-    peach:{name:'蜜桃来信',ink:'#422e3a', main:'#934960', tint:'#fce4e7',wash:'#fff5eb',accent:'#f4b88a',second:'#cde9dd'},
-    bell: {name:'紫绒铃音',ink:'#3b214b', main:'#733e8e', tint:'#efdef9',wash:'#fff2fb',accent:'#d9a4ea',second:'#f7c8d8'},
-    sky:  {name:'云端邮局',ink:'#183b56', main:'#245e91', tint:'#dcedff',wash:'#f2fcff',accent:'#87c4f4',second:'#fbe6bf'}
+    mist:{name:'月雾团圆',ink:'#302654',main:'#5841a3',tint:'#e8e1ff',wash:'#fcfaff',accent:'#9989dc',second:'#c3caff'},
+    fringe:{name:'绒球绛结',ink:'#48283d',main:'#8a304e',tint:'#ffece0',wash:'#fffbf3',accent:'#bc7e6d',second:'#f7c6cf'},
+    veil:{name:'星帘晚安',ink:'#2c2449',main:'#454081',tint:'#e5e9ff',wash:'#fafbff',accent:'#8f8ed2',second:'#adabdc'},
+    plain:{name:'素笺',ink:'#422e3a',main:'#934960',tint:'#fce4e7',wash:'#fff5eb',accent:'#f4b88a',second:'#f1dfe8'}
 };
 const defaults = {
-    page:'peach',slip:'peach',face:'round',edge:'wave',ratio:'auto',scale:'100',frame:true,barcode:false,
-    mascot:true,letterhead:true,soft:true,match:false,pageBg:false,strength:30,photo:'',color:'',
-    trial:['peach','bell','sky'], returned:[]
+    page:'plain',slip:'plain',face:'round',edge:'wave',ratio:'auto',scale:'100',frame:true,barcode:false,
+    mascot:true,letterhead:true,soft:true,match:false,pageBg:false,strength:30,photo:'',color:''
 };
-const skinKeys = ['peach','bell','sky','plum','mallow'];
-themeArt.plum=themeArt.bell;themeArt.mallow=themeArt.peach;
+const skinKeys = Object.keys(snowStyles);
 function getSetting(key,fallback) {
     try { return JSON.parse(localStorage.getItem('ccm01.'+key)) ?? fallback; } catch { return fallback; }
 }
@@ -33,30 +32,15 @@ function readLook(value) {
     if (validPhoto(value?.photo)) next.photo=value.photo;
     if (/^#[0-9a-f]{6}$/i.test(value?.color)) next.color=value.color;
     if (Number.isInteger(value?.strength)) next.strength=Math.max(5,Math.min(value.strength,80));
-    next.trial=skinKeys.filter(k=>isSnow(k)||k==='peach'||!Array.isArray(value?.trial)||value.trial.includes(k));
-    next.returned=skinKeys.filter(k=>!next.trial.includes(k)&&value?.returned?.includes?.(k));
-    for (const field of ['page','slip']) if(!next.trial.includes(next[field])) next[field]='peach';
     return next;
 }
-function motif(kind) {
-    if(isSnow(kind))kind='bell';
-    const body={
-        peach:'<path d="M18 13C8 8 2 15 6 23q3 7 12 9 10-2 12-9c4-8-1-16-12-10Z" fill="#ffcdc1"/><path d="M18 13Q14 7 5 7q3 8 13 6Q20 4 30 4q-2 9-12 9" fill="#a2d5b9"/><path d="M19 15q-5 5-2 10" stroke="#dc7d84"/><path d="M10 17q-2 2-1 4" stroke="#fff" stroke-width="3"/>',
-        bell:'<path d="M15 13c-8-12-17 6-4 5M21 13c8-12 17 6 4 5M14 9c-3-9 11-9 8 0M12 17l6 6 6-6-6-8zM8 18l10-11 10 11-10 9z" stroke="#b75784" stroke-width="2.8"/><path d="M12 21l-3 7m15-8 3 7" stroke="#b75784"/><circle cx="9" cy="29" r="4" fill="#ffd68c"/><circle cx="27" cy="28" r="4" fill="#ffd68c"/><path d="M9 30v3m18-4v3"/>',
-        sky:'<path d="M9 25a7 7 0 0 1-1-14q5-11 14-4 8-2 8 6a6 6 0 0 1-2 12z" fill="#e8f8ff" stroke="#618bb4"/><path d="M7 19l15-7-5 14-3-6z" fill="#a6dcff" stroke="#5182b3"/><path d="M14 20l8-8m-4 16q1 4 5 2" stroke="#5182b3"/>'
-    }[kind];
-    return `<svg class="charm" viewBox="0 0 36 36" fill="none" stroke="#9c6041" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${body}</svg>`;
-}
 function adorn(node=document) {
-    const id=document.documentElement.dataset.skin;
     for(const el of node.querySelectorAll('[data-charm]')) {
-        if(el.dataset.charm===id)continue;
-        el.dataset.charm=id;
-        el.innerHTML=motif(id);
+        if(!el.firstElementChild)el.innerHTML='<span class="charm" aria-hidden="true"></span>';
     }
 }
 function accentArt(dest, skin) {
-    dest.style.setProperty('--painting','url("'+themeArt[skin]+'")');
+    dest.style.setProperty('--painting',themeArt[skin]?'url("'+themeArt[skin]+'")':'none');
     dest.dataset.skin=skin;
 }
 // No moving labels or hit targets. Only the glass underneath them animates.
@@ -130,13 +114,12 @@ class Appearance {
     constructor(role) {
         this.key=role+'.look';
         this.value=this.storedLook();
-        // The sandbox shares theme identifiers only, never an image, club or account.
         window.addEventListener('storage',e=>{
-            if(!['ccm01.theme-demo','ccm01.'+this.key,null].includes(e.key))return;
+            if(!['ccm01.'+this.key,null].includes(e.key))return;
             this.value=this.storedLook();
             if(this.draft) {
                 this.detached=true;
-                this.message('别的页面已更新体验设置。请关闭后重新打开装扮。');
+                this.message('别的页面已更新装扮。请关闭后重新打开装扮。');
                 $('save-look').disabled=true;
             } else {
                 this.apply(this.value);document.dispatchEvent(new Event('looksaved'));
@@ -152,26 +135,21 @@ class Appearance {
         };
         for (const [id,k] of [['page-skins','page'],['slip-skins','slip']]){
             const group=$(id);
+            group.hidden=!snowImages;
             group.innerHTML=skinKeys.map(s=>`<button type="button" data-wear="${s}" data-skin="${s}">
-                <img alt="" src="${themeArt[s]}"><span>${skins[s].name}</span><small></small></button>`).join('');
+                <img alt=""><span>${skins[s].name}</span></button>`).join('');
+            $(k+'-plain').onclick=()=>{this.draft[k]='plain';this.preview();};
             group.onclick=e=>{
                 const s=e.target.closest('[data-wear]')?.dataset.wear;
-                if(!s) return;
-                this.draft[k]=this.offer=s;
+                if(!snowImages||!isSnow(s))return;
+                this.draft[k]=s;
                 this.preview();
             };
         }
         bind({
             'paper-example':()=>this.fullExample(),
             'save-look':()=>this.save(), 'custom-bg':()=>$('local-bg').click(),
-            'reset-bg':()=>{ Object.assign(this.draft,{photo:'',color:'',pageBg:false}); this.pending++;this.fieldsFromDraft(); },
-            'theme-claim':()=>this.claim(),
-            'theme-restore':()=>{
-                const restored=this.draft.returned;
-                if(!restored.length) return this.message('本机没有待恢复的体验主题');
-                this.draft.trial=[...new Set([...this.draft.trial,...restored])]; this.draft.returned=[];
-                this.preview();this.message('已找回本机体验主题，应用后生效');
-            }
+            'reset-bg':()=>{ Object.assign(this.draft,{photo:'',color:'',pageBg:false}); this.pending++;this.fieldsFromDraft(); }
         });
         on('sample-modal','dismiss',()=>{this.ticketRun=null;$('sample-ticket').replaceChildren();});
         on('local-bg','change',async e=>{
@@ -183,7 +161,7 @@ class Appearance {
                 const data=await localPicture(file);
                 if(run===this.pending){ Object.assign(this.draft,data);this.fieldsFromDraft(); }
             } catch(err){ if(run===this.pending) this.message(err.message); }
-            finally { if(run===this.pending)$('save-look').disabled=this.detached||![this.draft.page,this.draft.slip].every(k=>this.draft.trial.includes(k)); }
+            finally { if(run===this.pending)$('save-look').disabled=this.detached; }
         });
         setupSnow(this);
         on('look-modal','dismiss',()=>{
@@ -192,8 +170,7 @@ class Appearance {
         });
     }
     storedLook(){
-        const own=getSetting(this.key,{}),demo=getSetting('theme-demo',null);
-        return readLook({...own,...(Array.isArray(demo?.trial)?{trial:demo.trial,returned:demo.returned}:{})});
+        return readLook(getSetting(this.key,{}));
     }
     async fullExample() {
         const run=this.ticketRun={};
@@ -214,7 +191,7 @@ class Appearance {
         const root=document.documentElement;
         accentArt(root,config.page);
         applySnow(root,config);
-        root.classList.toggle('no-art',!config.mascot);
+        root.classList.toggle('no-art',!root.classList.contains('snow-art'));
         const use=!!(config.photo&&config.pageBg);
         root.style.setProperty('--local-photo',use?'url("'+config.photo+'")':'none');
         root.style.setProperty('--mist',use?Math.min(.25,config.strength/310):0);
@@ -223,11 +200,10 @@ class Appearance {
         document.querySelector('meta[name="theme-color"]').content=skins[config.page].wash;
         adorn();
     }
-    open(area='page') {
+    open() {
         this.pending++;
         this.saved=false;this.detached=false;
         this.draft=readLook(this.value);
-        this.offer=this.draft[area];
         for (const d of $('look-modal').querySelectorAll('details')) d.open=false;
         this.fieldsFromDraft();
         openDialog('look-modal');
@@ -248,55 +224,33 @@ class Appearance {
         $('look-message').textContent=msg||'';
     }
     preview() {
-        const d=this.draft, own=k=>d.trial.includes(k);
+        const d=this.draft;
         this.apply(d);
         for(const [id,key] of [['page-skins','page'],['slip-skins','slip']]){
+            $(key+'-plain').setAttribute('aria-pressed',String(d[key]==='plain'));
             for (const b of $(id).children){
                 const k=b.dataset.wear;
                 b.setAttribute('aria-pressed',String(d[key]===k));
-                b.querySelector('small').textContent=isSnow(k)?(snowImages?'原图':'水彩'):k==='peach'?'默认免费':own(k)?'可用':'试穿';
             }
         }
         const stage=$('look-stage');
         stage.innerHTML=`<div class="sample-balance"><small>示例余额</small><b>¥341.60</b><div class="hero-art"></div></div>
         <div class="sample-paper" data-skin="${d.slip}" data-edge="${d.edge}"><strong>消费小票</strong><b>¥158.40</b></div>`;
         const paper=stage.lastElementChild;
-        if(d.letterhead) paper.insertAdjacentHTML('afterbegin',`<img alt="" src="${themeArt[d.slip]}">`);
+        if(d.letterhead&&themeArt[d.slip]) paper.insertAdjacentHTML('afterbegin',`<img alt="" src="${themeArt[d.slip]}">`);
         paper.style.setProperty('--trim', d.match&&d.color?d.color:skins[d.slip].accent);
         paper.style.borderWidth=d.frame?'1px':'0';
         paper.style.fontFamily=slipFont(d.face);
         paper.style.fontSize=(d.scale*.008)+'rem';
         stage.style.backgroundImage=d.photo?'linear-gradient(#ffffff'+(255-Math.round(d.strength*2.55)).toString(16)+', #ffffffd9),url("'+d.photo+'")':'';
-        const locked=![d.page,d.slip].every(own);
-        $('save-look').disabled=locked||this.detached;
-        if(this.detached)return this.message('别的页面已更新体验设置。请关闭后重新打开装扮。');
-        this.message(locked?'当前主题为试穿状态，请在「主题体验」中免费领取。':'');
-        if(locked) $('look-modal').querySelector('details:last-of-type').open=true;
-        const trial=this.offer==='peach'||isSnow(this.offer)? 'bell':this.offer;
-        this.target=trial;
-        $('theme-status').textContent=skins[trial].name+(own(trial)?' · 已拥有本机体验':' · 可以试穿');
-        $('theme-claim').textContent=own(trial)?'模拟退回':'免费体验';
-    }
-    claim() {
-        const s=this.target, d=this.draft;
-        if(d.trial.includes(s)){
-            d.trial=d.trial.filter(k=>k!==s);d.returned.push(s);
-            for(const k of ['page','slip']) if(d[k]===s) d[k]='peach';
-            this.preview();this.message('已切回免费款，应用后生效。之前保存的图片保持原样。');
-        } else {
-            d.trial.push(s);d.returned=d.returned.filter(k=>k!==s);
-            this.preview();this.message('已领取体验，应用后生效');
-        }
+        $('save-look').disabled=this.detached;
+        this.message(this.detached?'别的页面已更新装扮。请关闭后重新打开装扮。':'');
     }
     save() {
-        if(this.detached||!this.draft || ![this.draft.page,this.draft.slip].every(k=>this.draft.trial.includes(k)))return;
+        if(this.detached||!this.draft)return;
         const value=readLook(this.draft);
-        if(!saveSetting(this.key,value)) return this.message('本机无法保存。可以移除底图或释放存储空间后重试。');
-        const {trial,returned}=value;
-        if(!saveSetting('theme-demo',{trial,returned})){
-            saveSetting(this.key,this.value);
-            return this.message('未能同步本机体验资格，请清理存储空间后重试。');
-        }
+        // Only update appearance fields. Leave previous entitlements and personal extensions alone.
+        if(!saveSetting(this.key,{...getSetting(this.key,{}),...value})) return this.message('本机无法保存。可移除底图或释放存储空间后重试。');
         this.value=value; this.saved=true;
         closeDialog();notify('已保存搭配');
     }
