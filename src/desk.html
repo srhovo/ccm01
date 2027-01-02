@@ -1,0 +1,110 @@
+<dialog id="pick-modal" class="sheet" aria-labelledby="pick-title">
+    <header><h2 id="pick-title">[icon:users]选择老板</h2><button data-close aria-label="关闭">[icon:close]</button></header>
+    <div class="body stack">
+        <div class="row search-row">
+            <label class="search search-query">[icon:search]<input id="quick-query" placeholder="姓名、首字母或备注" type="search" aria-label="快速选择老板" autocomplete="off"></label>
+            <button id="quick-new" class="lavender">[icon:plus]新增</button>
+        </div>
+        <div id="quick-rows" class="compact-list"></div>
+        <button id="quick-more" hidden>加载更多</button>
+    </div>
+</dialog>
+<dialog id="sort-modal" class="sheet compact" aria-labelledby="sort-title">
+    <header><h2 id="sort-title">[icon:sort]名单排序</h2><button data-close aria-label="关闭">[icon:close]</button></header>
+    <div class="body stack">
+        <div class="compact-list" id="sort-options">
+            <button data-order="recent">最近交易</button><button data-order="name">按姓名</button>
+            <button data-order="high">余额从高到低</button><button data-order="low">余额从低到高</button>
+            <button data-order="original">原始顺序</button>
+        </div>
+        <label class="tick"><input id="pins-first" type="checkbox">置顶老板优先</label>
+    </div>
+</dialog>
+<dialog id="new-boss-modal" class="sheet compact" aria-labelledby="new-title">
+    <header><h2 id="new-title">[icon:plus]新增老板</h2><button data-close aria-label="关闭">[icon:close]</button></header>
+    <form id="new-boss-form" class="body stack">
+        <label>老板姓名<input id="new-boss-name" type="text" placeholder="输入姓名或昵称" maxlength="80" required autocomplete="off"></label>
+        <div class="split">
+            <label>折扣<input id="new-boss-rate" type="text" inputmode="decimal" placeholder="原价，如 8.8"></label>
+            <label>共同持卡人<input id="new-boss-holder" placeholder="选填" maxlength="120"></label>
+        </div>
+        <label>内部备注<textarea id="new-boss-notes" rows="2" maxlength="1000" placeholder="仅管理端可见"></textarea></label>
+        <small>新卡余额从零开始，首笔充值会单独留存记录。</small>
+        <button type="submit" id="add-boss-btn" class="primary">添加并去记账</button>
+    </form>
+</dialog>
+<dialog id="edit-boss-modal" class="sheet" aria-labelledby="edit-title">
+    <header><h2 id="edit-title">[icon:edit]编辑资料</h2><button data-close aria-label="关闭" id="close-edit-boss-modal">[icon:close]</button></header>
+    <div class="body stack">
+        <div class="row wrap">
+            <span id="edit-avatar" class="avatar"></span><button id="pick-avatar" class="lavender">[icon:picture]更换头像</button>
+            <button class="text" id="clear-avatar">移除</button>
+            <input id="avatar-file" type="file" accept="image/webp,image/png,image/jpeg" hidden>
+        </div>
+        <label>老板姓名<input id="edit-boss-name" maxlength="80" autocomplete="off"></label>
+        <div class="split">
+            <label>会员等级<input id="edit-boss-tier" maxlength="24" placeholder="如 VIP"></label>
+            <label>折扣<input id="edit-boss-rate" inputmode="decimal" placeholder="原价，如 8.8"></label>
+        </div>
+        <label>共同持卡人<input id="edit-boss-coholder" maxlength="120"></label>
+        <label>会员权益<textarea id="edit-benefits" maxlength="360" rows="2" placeholder="可向本人展示"></textarea></label>
+        <label>内部备注<textarea id="edit-boss-notes" maxlength="1000" rows="3" placeholder="只在管理端显示"></textarea></label>
+        <small>折扣只用于手填单价计算。已给总价的模板不再打折。</small>
+    </div>
+    <footer><button class="primary" id="save-boss-edit-btn">保存修改</button><button data-close id="cancel-boss-edit-btn">取消</button></footer>
+</dialog>
+<dialog id="account-modal" class="sheet" aria-labelledby="account-title">
+    <header><h2 id="account-title">[icon:users]老板详情</h2><button data-close aria-label="关闭">[icon:close]</button></header>
+    <div class="body stack" id="account-detail">
+        <div id="profile-summary" class="watercard"></div>
+        <div class="detail-actions">
+            <button class="primary" id="detail-entry">[icon:addbook]记一笔</button>
+            <button id="detail-edit" class="lavender">[icon:edit]编辑资料</button>
+            <button id="detail-day">[icon:ticket]今日小票</button>
+            <button id="detail-invite">[icon:key]查账授权</button>
+        </div>
+        <div id="profile-extra"></div>
+        <div class="journal" id="account-journal"></div>
+        <button id="detail-range" class="lavender" hidden>所选日期全部交易汇总</button>
+        <details class="fold"><summary>[icon:settings]其他操作</summary>
+            <div class="inside">
+                <button id="detail-adjust" class="text">[icon:swap]调整余额</button>
+                <button id="detail-archive" class="text danger">[icon:archive]归档老板</button>
+                <p class="hint">归档会保留已有账单，并从常用名单隐藏。可在设置中恢复。</p>
+            </div>
+        </details>
+    </div>
+</dialog>
+<dialog id="price-modal" class="sheet" aria-labelledby="price-title">
+    <header><h2 id="price-title">[icon:coin]按单价计算</h2><button data-close aria-label="关闭">[icon:close]</button></header>
+    <div class="body stack">
+        <div class="row wrap" id="price-presets"></div>
+        <label>项目名称<input id="price-name" maxlength="100" placeholder="如 双人排位"></label>
+        <label id="staff-field">陪玩姓名<input id="price-staff" maxlength="120" placeholder="选填"></label>
+        <div class="split">
+            <label>单价（元）<input inputmode="decimal" id="price-base" placeholder="0.00"></label>
+            <label>数量<input inputmode="decimal" id="price-qty" value="1"></label>
+        </div>
+        <div class="split">
+            <label>单位<select id="price-unit"><option>小时</option><option>局</option><option>份</option><option>次</option><option>个</option></select></label>
+            <label id="price-discount-field">折扣<input inputmode="decimal" id="price-discount" placeholder="原价，如 8.8"></label>
+        </div>
+        <label class="tick"><input type="checkbox" id="no-discount">不打折</label>
+        <div id="price-math" aria-live="polite"></div>
+        <small>此处只计算手填项目。模板里的总价是最终金额。</small>
+    </div>
+    <footer><button id="price-apply" class="primary">填入记账</button><button id="price-save">存为常用</button></footer>
+</dialog>
+<dialog class="sheet" id="desk-sheet" aria-labelledby="desk-sheet-title">
+    <header><h2 id="desk-sheet-title"></h2><button data-close aria-label="关闭">[icon:close]</button></header>
+    <div class="body stack" id="desk-content"></div>
+</dialog>
+<dialog class="sheet compact" id="pair-demo" aria-labelledby="pair-title">
+    <header><h2 id="pair-title">[icon:key]查账授权</h2><button data-close aria-label="关闭">[icon:close]</button></header>
+    <div class="body stack"></div>
+</dialog>
+
+<dialog id="cloud-modal" class="sheet compact" aria-labelledby="cloud-title">
+    <header><h2 id="cloud-title"></h2><button data-close aria-label="关闭">[icon:close]</button></header>
+    <div class="body stack" id="cloud-body"></div>
+</dialog>

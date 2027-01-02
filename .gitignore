@@ -1,0 +1,4 @@
+node_modules/
+.beta/
+.dev.vars
+.env

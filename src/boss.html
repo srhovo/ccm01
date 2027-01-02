@@ -1,0 +1,98 @@
+<!doctype html>
+<!-- Read-only client. Generated from src/boss.html, independent of the dispatch app. -->
+<html lang="zh-CN" data-skin="peach">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff9f5">
+<meta name="referrer" content="no-referrer">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/reader-touch.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/reader-icon.png">
+<meta name="apple-mobile-web-app-title" content="我的账单">
+<title>我的账单 · CCM01</title>
+<style>{{styles}}</style>
+</head>
+<body class="reader">
+<svg class="symbols" aria-hidden="true">{{symbols}}</svg>
+<main id="reader-welcome" class="frame">
+    <div class="welcome-art"><div class="hero-art"></div></div>
+    <section class="panel stack" id="bind-entry">
+        <h1><span data-charm></span>查看我的账单</h1>
+        <p>输入俱乐部发来的专属邀请码，首次使用需要对方确认这台设备。仅供虚构账本测试。</p>
+        <form id="bind-form" class="stack">
+            <label>一次性邀请链接或邀请码<input id="invitation" type="text" placeholder="输入或粘贴完整邀请" maxlength="256" autocapitalize="off" autocomplete="off" spellcheck="false" required></label>
+            <button class="primary" id="request-bind" type="submit">申请绑定</button>
+        </form>
+        <small id="bind-info" role="status">换手机或邀请失效，请联系原派单重新发码。</small>
+        <button id="try-reader" class="lavender">[icon:eye]体验示例账单</button>
+        <button id="try-bind" class="text">试走首次绑定流程</button>
+    </section>
+    <section class="panel stack" id="bind-pending" hidden>
+        <h1 class="sprig">等待俱乐部确认</h1>
+        <p id="pair-brief"></p><strong class="pair-words" id="pair-words"></strong>
+        <p>请和原来的联系人核对这组词。确认前，账目保持隐藏。</p>
+        <button id="poll-bind" class="primary">查看确认结果</button>
+        <button id="reject-bind">取消申请</button>
+    </section>
+    <small class="welcome-foot">CCM01 · 仅本人查看</small>
+</main>
+<div id="reader-shell" hidden>
+    <header class="topbar"><div class="frame bar">
+        <h1><span data-charm></span><span class="sprig" id="reader-club"></span></h1>
+        <span class="demo-chip" id="reader-demo" hidden>示例</span>
+        <button class="round-button" id="reader-refresh" aria-label="刷新账单">[icon:refresh]</button>
+    </div></header>
+    <main class="frame">
+        <p class="warning" id="reader-state" role="status" hidden></p>
+        <section data-pane="journal" class="read-grid">
+            <div class="reader-summary">
+                <section class="watercard balance-card" aria-label="我的余额">
+                    <div class="balance-top"><strong id="reader-name" class="round"></strong><span id="reader-discount"></span></div>
+                    <button class="text" id="hide-balance" aria-pressed="false">当前余额 [icon:eye]</button>
+                    <div id="reader-balance" class="money"></div>
+                    <div class="reader-sum">累计充值 <b class="money" id="reader-total"></b></div>
+                    <small class="last-update" id="last-update"></small>
+                    <div class="hero-art"></div><i class="hero-star s1"></i><i class="hero-star s2"></i><i class="hero-star s3"></i>
+                    <svg class="cloud-trail" width="50" height="13" viewBox="0 0 50 13" aria-hidden="true"><path d="M0 10h8a6 6 0 0 1 12-3 4 4 0 0 1 6 3h23M5 12h13a3 3 0 1 0-3-3m9 3h16" fill="none" stroke="currentColor"/></svg>
+                </section>
+                <button id="reader-benefits" class="notice-button" hidden>[icon:gift]<span></span>[icon:right]</button>
+            </div>
+            <div id="my-journal" class="journal"></div>
+        </section>
+        <section data-pane="tickets" class="stack" hidden>
+            <div class="title journal-title"><h2 class="sprig">我的小票</h2><button class="date-button" id="slip-dates">[icon:date]<span>全部日期</span>[icon:down]</button></div>
+            <div id="range-summary"></div>
+            <div id="personal-slips" class="stack"></div><button id="more-slips" hidden>加载更多</button>
+        </section>
+        <section data-pane="mine" class="stack" hidden>
+            <section class="watercard profile-card">
+                <span id="my-avatar" class="avatar"></span>
+                <div><h2 id="my-name"></h2><small>仅可查看本人的账单与小票</small></div>
+                <i class="hero-star s2"></i>
+            </section>
+            <div class="account-stack">
+                <button id="my-look"><span class="journal-icon expense">[icon:palette]</span><span><strong>装扮</strong><small id="my-style"></small></span>[icon:right]</button>
+                <button id="my-club-info"><span class="journal-icon income">[icon:gift]</span><span><strong>俱乐部与权益</strong><small>查看公告和当前折扣</small></span>[icon:right]</button>
+                <button id="my-devices"><span class="journal-icon">[icon:lock]</span><span><strong>账户与设备</strong><small>查看本机绑定，了解换机方式</small></span>[icon:right]</button>
+            </div>
+            <button id="reader-exit" class="danger">退出本机</button>
+            <small class="welcome-foot">CCM01 · 老板端</small>
+        </section>
+    </main>
+    <nav id="bottom-bar" class="dock" aria-label="老板端导航">
+        <button data-go="journal"><span>[icon:ledger]</span>账单</button>
+        <button data-go="tickets"><span>[icon:ticket]</span>小票</button>
+        <button data-go="mine"><span>[icon:person]</span>我的</button>
+    </nav>
+</div>
+<dialog class="sheet" id="personal-info" aria-labelledby="personal-info-title">
+    <header><h2 id="personal-info-title"></h2><button data-close aria-label="关闭">[icon:close]</button></header>
+    <div class="body stack" id="personal-content"></div>
+</dialog>
+{{shared}}
+<div id="status-bar" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+<script>{{script}}</script>
+</body>
+</html>

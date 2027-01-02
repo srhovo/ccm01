@@ -1,0 +1,167 @@
+<dialog id="club-modal" aria-labelledby="club-title">
+    <header><h2 id="club-title">[icon:store]俱乐部名称</h2><button data-close aria-label="关闭">[icon:close]</button></header>
+    <div class="body">
+        <div class="row">
+            <input id="club-name" aria-label="俱乐部名称" autocomplete="off">
+            <button id="lock-btn" class="lavender"></button>
+        </div>
+        <label class="check"><input id="auto-lock" type="checkbox">启动时自动锁定名称</label>
+        <p class="hint">如需解锁，请先取消自动锁定。</p>
+    </div>
+    <footer><button class="primary" data-close>完成</button></footer>
+</dialog>
+<dialog id="separator-settings-modal" aria-labelledby="separator-settings-modal-title">
+    <header><h2 id="separator-settings-modal-title">[icon:settings]消费项目分隔符号设置</h2>
+        <button data-close aria-label="关闭" id="close-separator-modal">[icon:close]</button>
+    </header>
+    <div class="body">
+        <div class="title"><h3>分隔模式</h3><button id="separator-lock-btn" class="lavender"></button></div>
+        <div class="switch">
+            <button id="separator-mode-single">统一表情包</button>
+            <button id="separator-mode-multiple">逐个表情包</button>
+        </div>
+        <div id="single-separator-mode">
+            <label for="single-separator">统一分隔表情包</label>
+            <input id="single-separator" value="🪻">
+            <div class="presets" id="single-separator-presets"></div>
+        </div>
+        <div id="multiple-separator-mode" hidden>
+            <label for="multiple-separators">逐个分隔表情包（用空格分隔）</label>
+            <input id="multiple-separators" value="🪻 🌻 🌼 🍄 🍁 🍃 🌱 🎄">
+            <div class="presets" id="multiple-separator-presets"></div>
+        </div>
+        <h3>分隔符号方案库</h3>
+        <div id="separator-cards-container"></div>
+    </div>
+    <footer>
+        <button class="primary" id="save-separator-btn">保存当前方案</button>
+        <button class="danger" id="clear-separators-btn">清空方案库</button>
+    </footer>
+</dialog>
+<dialog id="confirm-modal" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <header><h2 id="confirm-title">确认操作</h2><button data-close aria-label="关闭" id="close-confirm-modal">[icon:close]</button></header>
+    <div class="body">
+        <p id="confirm-message"></p>
+        <input id="scheme-name" aria-label="方案名称" hidden>
+    </div>
+    <footer>
+        <button class="destructive" id="confirm-yes-btn">确定删除</button>
+        <button data-close id="confirm-no-btn" autofocus>取消</button>
+    </footer>
+</dialog>
+<dialog id="export-modal" aria-labelledby="export-title">
+    <header><h2 id="export-title">[icon:download]导出数据</h2><button data-close aria-label="关闭" id="close-export-modal">[icon:close]</button></header>
+    <div class="body stack">
+        <div class="summary"><strong>备份内容</strong><p id="export-summary-text"></p></div>
+        <div><label for="export-data-preview">复制备份文本</label>
+            <textarea id="export-data-preview" readonly rows="7" spellcheck="false"></textarea>
+        </div>
+        <div><h3>下载备份文件</h3><p>保存为 UTF-8 编码的 JSON 文件，方便日后恢复。账本含老板资料、头像和历史记录，请妥善保管。未结批次、已生成回执和图文模板不在其中。请单独保存模板及背景。</p></div>
+    </div>
+    <footer>
+        <button class="primary" id="copy-export-data-btn">复制数据</button>
+        <button class="mint" id="download-export-file-btn">下载文件</button>
+        <button data-close id="cancel-export-btn">关闭</button>
+    </footer>
+</dialog>
+<dialog id="import-modal" aria-labelledby="import-title">
+    <header><h2 id="import-title">[icon:upload]导入数据</h2><button data-close aria-label="关闭" id="close-import-modal">[icon:close]</button></header>
+    <div class="body stack">
+        <div class="summary caution"><strong>导入前请确认</strong><p id="import-summary-text"></p></div>
+        <div>
+            <h3>选择备份文件</h3>
+            <p id="import-file-help">支持 JSON 或 TXT 文件。确认导入后，本机保留上一次导入前的账本。</p>
+            <div class="row file">
+                <input accept=".json,.txt,application/json,text/json,text/plain" class="sr-only" id="import-file-input" type="file">
+                <label class="button sky" for="import-file-input">[icon:upload]选择文件</label>
+                <span id="import-file-name" aria-live="polite">尚未选择文件</span>
+            </div>
+        </div>
+        <div>
+            <label for="import-data">预览或粘贴备份文本</label>
+            <textarea id="import-data" placeholder="在这里粘贴 JSON 备份内容" rows="7" spellcheck="false"></textarea>
+            <p role="status" id="import-validate-pill"></p>
+        </div>
+    </div>
+    <footer>
+        <button class="primary" id="confirm-import-btn" disabled>核对并导入</button>
+        <button data-close id="cancel-import-btn">取消</button>
+    </footer>
+</dialog>
+<dialog id="extract-order-modal" aria-labelledby="extract-title">
+    <header><h2 id="extract-title">[icon:extract]提取订单</h2><button data-close aria-label="关闭" id="close-extract-order-modal">[icon:close]</button></header>
+    <div class="body">
+        <div class="title">
+            <details><summary>示例</summary>
+                <pre>派单：沫沫
+陪陪：绛于 下雪 小阳 小帆 小橘 贝斯 孤豪
+老板：小帆
+类型：同心结
+时长：
+总价：35
+团抽：3.5
+派抽：7
+到手：3.5
+备注：</pre>
+            </details>
+            <div class="row paste-tools">
+                <button class="text" id="clear-extract">清空</button>
+                <button class="lavender" id="paste-order-btn">[icon:paste]粘贴</button>
+                <button class="mint" id="append-order-btn">[icon:plus]追加粘贴</button>
+            </div>
+        </div>
+        <textarea id="extract-order-input" aria-label="订单或扣卡模板" placeholder="可一次粘贴多笔订单，也可分次追加…" rows="5" spellcheck="false"></textarea>
+        <p class="hint">多单按老板分组。旧扣卡模板只用于选人。</p>
+        <button class="lavender" id="split-projects" hidden>连同主页待扣项目一起分单</button>
+        <div id="extract-auto-result" aria-live="polite"></div>
+    </div>
+    <footer>
+        <button class="primary" id="apply-order-extract-btn" disabled>应用到消费</button>
+        <button class="mint" id="preview-pay" hidden>订单整理计算器</button>
+        <button data-close id="close-order-extract-btn">关闭</button>
+    </footer>
+</dialog>
+
+<dialog id="picture-modal" aria-labelledby="picture-title">
+    <header><h2 id="picture-title">[icon:picture]扣卡图片</h2><button data-close aria-label="关闭">[icon:close]</button></header>
+    <div id="picture-style" class="choices" role="group" aria-label="图片配色">
+        <button data-style="snow" aria-pressed="true"><i></i>暮雪紫</button>
+        <button data-style="peach" aria-pressed="false"><i></i>蜜桃粉</button>
+        <button data-style="mint" aria-pressed="false"><i></i>薄荷青</button>
+    </div>
+    <div class="body" id="picture-body"></div>
+    <div id="picture-hint" role="status"></div>
+    <footer>
+        <button class="primary" id="copy-picture" disabled>[icon:copy]复制图片</button>
+        <button class="lavender" id="share-picture" hidden>[icon:share]分享</button>
+        <button id="save-picture" disabled>[icon:download]保存</button>
+    </footer>
+</dialog>
+
+<dialog id="storage-modal" aria-labelledby="storage-title">
+    <header><h2 id="storage-title">[icon:backup]存储与恢复</h2><button data-close aria-label="关闭">[icon:close]</button></header>
+    <div class="body stack">
+        <div class="summary">
+            <strong id="ledger-stats"></strong>
+            <p id="ledger-date"></p>
+            <p id="persistence-state"></p>
+        </div>
+        <div>
+            <h3>本机保护</h3>
+            <p>可申请浏览器持久存储，降低自动清理风险。清除网站数据、卸载或换机仍可能丢失账本，请定期将 JSON 备份保存到本机以外。</p>
+            <button class="lavender" id="persist-ledger">申请持久存储</button>
+        </div>
+        <div>
+            <h3>旧版最近删除</h3>
+            <p id="deleted-details"></p>
+            <button class="mint" id="recover-deleted">恢复老板和流水</button>
+        </div>
+        <div>
+            <h3>上一次导入前的账本</h3>
+            <p id="checkpoint-details"></p>
+            <div class="row wrap"><button class="lavender" id="preview-checkpoint">预览并恢复</button>
+            <button class="sky" id="download-checkpoint">下载导入前备份</button></div>
+        </div>
+    </div>
+    <footer><button class="primary" id="backup-now">导出当前账本</button><button data-close>关闭</button></footer>
+</dialog>

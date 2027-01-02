@@ -1,0 +1,85 @@
+<dialog id="look-modal" aria-labelledby="look-title" class="sheet">
+  <header><h2 id="look-title">[icon:palette]装扮</h2><button data-close aria-label="取消试穿">[icon:close]</button></header>
+  <div class="body stack">
+    <div class="look-stage" id="look-stage" aria-label="搭配预览，使用示例数据"></div>
+    <fieldset class="look-group"><legend>页面皮肤</legend><div class="look-picks" id="page-skins"></div></fieldset>
+    <fieldset class="look-group"><legend>小票样式</legend><div class="look-picks" id="slip-skins"></div></fieldset>
+    <button class="text" id="paper-example" aria-haspopup="dialog">[icon:eye]看完整票面</button>
+    <details class="fold" id="look-more"><summary>[icon:picture]背景和插画</summary>
+      <div class="inside">
+        <div class="row wrap"><button id="custom-bg" class="lavender">[icon:upload]换底图</button><button id="reset-bg" class="text">恢复默认</button></div>
+        <input type="file" hidden id="local-bg" accept="image/jpeg,image/webp,image/png">
+        <div id="bg-options" hidden>
+          <label class="slider">底图浓度<input data-look="strength" type="range" min="5" max="80" step="5"><output></output></label>
+          <label class="tick"><input type="checkbox" data-look="soft">柔化底图</label>
+          <label class="tick"><input type="checkbox" data-look="match">从底图选取点缀色</label>
+          <label class="tick"><input type="checkbox" data-look="pageBg">同时用于页面背景</label>
+        </div>
+        <label class="tick"><input type="checkbox" data-look="mascot">展示页面插画</label>
+        <label class="tick"><input type="checkbox" data-look="letterhead">展示小票插画</label>
+        <small>底图只保存在这台设备。导出时会带上小票底图，请避开私人照片。</small>
+      </div>
+    </details>
+    <details class="fold"><summary>[icon:ticket]票面和字体</summary>
+      <div class="inside">
+        <div class="split"><label>花边<select data-look="edge"><option value="wave">波浪</option><option value="tooth">锯齿</option><option value="round">圆角</option></select></label>
+        <label>画幅<select data-look="ratio"><option value="auto">随内容</option><option value="3:4">3 ∶ 4</option><option value="9:16">9 ∶ 16</option><option value="1:1">正方形</option></select></label></div>
+        <div class="split"><label>标题字体<select data-look="face"><option value="round">圆体</option><option value="system">系统</option><option value="serif">宋体</option></select></label>
+        <label>字号<select data-look="scale"><option value="100">标准</option><option value="115">偏大</option><option value="130">大字</option></select></label></div>
+        <label class="tick"><input type="checkbox" data-look="frame">小票细边框</label>
+        <label class="tick"><input type="checkbox" data-look="barcode">小票单号条码</label>
+        <small>明细较多时会自动加长纸张。条码只含单号，分享时隐藏。</small>
+      </div>
+    </details>
+    <details class="fold"><summary>[icon:layers]主题体验</summary>
+      <div class="inside">
+        <p id="theme-status"></p>
+        <div class="row wrap"><button id="theme-claim" class="lavender"></button><button id="theme-restore">恢复体验</button></div>
+        <small>同一浏览器的两个入口共享体验资格，页面与票面各自设置。仅做模拟，不会发起付款。</small>
+      </div>
+    </details>
+    <p id="look-message" role="status" hidden class="warning"></p>
+  </div>
+  <footer><button class="primary" id="save-look">应用搭配</button><button data-close>取消</button></footer>
+</dialog>
+<dialog class="sheet" id="sample-modal" aria-labelledby="sample-title">
+  <header><h2 id="sample-title">[icon:ticket]搭配预览</h2><button data-close aria-label="关闭预览">[icon:close]</button></header>
+  <div class="body stack">
+    <div id="sample-ticket" aria-label="示例消费小票，实扣 158.40 元"></div>
+    <small>使用示例数据，不会修改已有账目或已保存的图片。</small>
+  </div>
+  <footer><button data-close class="primary">继续搭配</button></footer>
+</dialog>
+<dialog class="sheet compact" id="period-modal" aria-labelledby="period-title">
+  <header><h2 id="period-title">[icon:date]选择日期</h2><button data-close aria-label="关闭">[icon:close]</button></header>
+  <div class="body stack">
+    <div class="day-quick"><button data-days="0">全部日期</button><button data-days="1">今天</button><button data-days="7">近 7 天</button><button data-days="month">本月</button></div>
+    <label>开始日期<input id="day-start" type="date"></label><label>结束日期<input id="day-end" type="date"></label>
+    <p id="day-error" hidden class="warning" role="alert"></p>
+  </div>
+  <footer><button class="primary" id="day-apply">查看这段时间</button></footer>
+</dialog>
+<dialog class="sheet" id="slip-modal" aria-labelledby="slip-title">
+  <header><h2 id="slip-title">查看小票</h2>
+    <div class="row"><button class="text" id="slip-look">[icon:palette]样式</button><button data-close aria-label="关闭小票">[icon:close]</button></div>
+  </header>
+  <div class="body">
+    <div class="paper-slot"><div id="slip-image"></div></div>
+    <div id="slip-text" class="sr-only"></div>
+    <p id="slip-note" class="hint" role="status"></p>
+    <div id="slip-ops" class="row wrap"></div>
+    <div class="row wrap slip-extras">
+      <button id="slip-print" class="text">[icon:print]打印</button>
+      <button id="slip-motion" class="text">[icon:film]录制动态</button>
+      <button id="slip-copy" class="text">[icon:copy]复制文字</button>
+    </div>
+    <div id="clip-result" hidden></div>
+  </div>
+  <footer><button id="slip-save" class="primary">[icon:download]保存图片</button><button id="slip-share" class="lavender">[icon:share]分享</button></footer>
+</dialog>
+<dialog class="sheet compact" id="choice-modal" aria-labelledby="choice-caption">
+  <header><h2 id="choice-caption"></h2><button data-close aria-label="关闭">[icon:close]</button></header>
+  <div class="body"><div id="choice-detail"></div><p id="choice-error" role="alert" class="warning" hidden></p></div>
+  <footer><button class="primary" id="chosen"></button><button data-close id="choice-no">取消</button></footer>
+</dialog>
+<div id="print-only" hidden></div>

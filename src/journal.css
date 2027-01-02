@@ -1,0 +1,95 @@
+.journal {display:grid;grid-template-columns:minmax(0,1fr);gap:11px;min-width:0;align-content:start}
+.journal-title {gap:7px}
+.journal-title h2 {font-size:1.3rem;padding-left:4px}
+.date-button,.sort-button {padding:0 12px;gap:5px;font-weight:500;font-size:.86rem;color:var(--purple);border:1px solid var(--line);
+    background:#ffffffad;border-radius:24px;white-space:normal}
+.date-button .icon {width:17px;height:17px}
+.date-button .icon:last-child {width:13px}
+.journal-range {display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 12px;
+    background:var(--lavender);border-radius:14px;font-size:.865rem;color:var(--purple);overflow-wrap:anywhere}
+.journal .search,.search-query {display:block;position:relative}
+.journal .search input[type=search],.search-query input[type=search] {background:var(--surface);padding-left:42px}
+.journal-rows,.account-stack {background:var(--surface);border-radius:var(--radius);box-shadow:var(--paper-shadow);padding-inline:14px;border:1px solid #fff}
+.journal-line {display:grid;position:relative;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;width:100%;gap:10px;
+    border:0;border-radius:0;background:transparent;white-space:normal;padding:15px 0;text-align:left;min-height:82px;font-weight:500}
+.journal-line+.journal-line::after,.account-stack>button+button::after {content:"";position:absolute;inset:0 0 auto 46px;height:1px;background:var(--line)}
+.journal-line:focus-visible,.account-stack>button:focus-visible {border-radius:14px;outline-offset:0}
+.journal-icon {position:relative;display:grid;place-items:center;border-radius:46% 54% 49% 51%/52% 46% 54% 48%;width:38px;height:38px;color:var(--blue);background:var(--sky);flex-shrink:0}
+.journal-icon::after {content:"✦";color:var(--spark);font:11px/1 system-ui;position:absolute;top:0;right:0}
+.journal-icon.expense {color:var(--purple);background:var(--lavender)}
+.journal-icon.income {color:var(--leaf);background:var(--mint)}
+.journal-icon .icon {width:21px;height:21px}
+.entry-main {min-width:0}
+.entry-main strong {font-size:1rem;color:var(--ink);font-weight:650;line-height:1.45;display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.entry-main small {font-size:.82rem;color:var(--subtle);margin-top:3px;line-height:1.48}
+.entry-sum {text-align:right;max-width:min(43vw,15rem);min-width:0}
+.entry-sum b {font-size:1.095rem;line-height:1.4}
+.entry-sum small {display:flex;align-items:center;justify-content:flex-end;gap:3px;color:var(--purple);font-size:.83rem;font-weight:600}
+.entry-sum .icon {width:12px;height:12px}
+.journal-end {color:var(--subtle);text-align:center;font-size:.82rem;margin:4px auto 12px;line-height:1.55;
+    display:flex;align-items:center;justify-content:center;gap:10px}
+.journal-end::before,.journal-end::after {content:"";height:1px;width:28px;flex:0 1 28px;
+    background:linear-gradient(90deg,transparent,var(--decor))}
+.journal-end::after {transform:rotate(180deg)}
+.digest {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8.25rem,100%),1fr));gap:9px}
+.digest>div {border:1px solid #fff;background:var(--surface);padding:12px 14px;border-radius:17px;box-shadow:0 3px 10px rgb(var(--shade)/.045)}
+.digest b {font-size:1.115rem}
+.digest small {margin:0 0 4px}
+.blank {display:flex;align-items:center;justify-content:center;gap:12px;min-height:164px;padding:18px 5px;overflow:hidden}
+.blank>.hero-art {width:min(40%,134px);flex:none;transform:rotate(-5deg) scaleX(-1)}
+.blank>div:last-child {min-width:0}
+.blank strong {font-family:var(--round);font-size:1.12rem;color:var(--ink)}
+.blank button.text {padding:0;white-space:normal}
+.kv {display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-block:5px;flex-wrap:wrap;color:var(--secondary);font-size:.9rem}
+.kv b {margin-left:auto;text-align:right;color:var(--ink)}
+.kv span {overflow-wrap:anywhere}
+.kv.total {border-top:1px dashed var(--line);padding-top:11px;margin-top:5px}
+.kv.total b {font-size:1.28rem;color:var(--purple)}
+.account-stack {display:grid;grid-template-columns:minmax(0,1fr)}
+.account-stack>button {background:none;padding:11px 0;width:100%;min-height:64px;border:0;position:relative;
+    display:grid;grid-template-columns:auto 1fr auto;gap:11px;text-align:left;white-space:normal}
+.account-stack button strong {font-size:.97rem;font-weight:650;color:var(--ink)}
+.account-stack button small {font-weight:450;margin:2px 0 0;line-height:1.5}
+.account-stack>button>svg {color:var(--subtle);width:16px;height:16px}
+.account-stack button.danger strong {color:var(--red)}
+@media(max-width:365px) {
+    .journal-rows,.account-stack {padding-inline:10px}
+    .journal-line {gap:7px}
+    .journal-icon {width:32px;height:32px}
+    .journal-icon .icon {width:19px;height:19px}
+    .entry-main strong {font-size:.95rem}
+    .entry-sum b {font-size:1rem}
+    .journal-title h2 {font-size:1.1rem}
+    .date-button {padding-inline:8px}
+}
+@media(max-width:22em) {
+    .journal-line:has(.amount-long) {grid-template-columns: auto 1fr}
+    .journal-line:has(.amount-long) .entry-sum {grid-column:2;max-width:100%;text-align:left}
+}
+@media (max-width:17em) {
+    .journal-line {grid-template-columns:1fr;gap:6px}
+    .journal-icon {display:none}
+    .entry-sum {max-width:none;text-align:left}
+    .entry-sum small {justify-content:start}
+    .journal-title {flex-wrap:wrap}
+    .glass label span:before {display:none!important}
+    .glass label {overflow-wrap:anywhere}
+    .account-stack>button {grid-template-columns:minmax(0,1fr) auto}
+}
+.journal,.date-slip {container-type:inline-size}
+@container (max-width:21rem) {
+    .journal-line:has(.amount-long) {grid-template-columns:auto minmax(0,1fr)}
+    .journal-line .entry-sum.amount-long {grid-column:2;max-width:100%;text-align:left}
+    .journal-line .entry-sum.amount-long small {justify-content:start}
+}
+@container (max-width:17rem){
+    .journal-title {flex-wrap:wrap}
+    .journal-line {grid-template-columns:minmax(0,1fr);gap:6px;padding:13px 0}
+    .journal-line:has(.amount-long) {grid-template-columns:minmax(0,1fr)}
+    .journal-line .journal-icon {display:none}
+    .journal-line .entry-sum,.journal-line .entry-sum.amount-long {grid-column:1;max-width:none;text-align:left;display:flex;align-items:center;
+        justify-content:space-between;flex-wrap:wrap;gap:3px 8px}
+    .journal-line+.journal-line::after {left:0}
+    .entry-sum small {justify-content:start}
+    .journal .glass input:checked+span::before {display:none}
+}

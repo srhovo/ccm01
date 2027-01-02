@@ -1,0 +1,142 @@
+#work-entry, .extract-summary, .order-line, .debit-controls, .group-heading {
+    display: flex; gap: 9px; align-items: center; min-width: 0;
+}
+.project-heading { margin-block: -9px 1px; }
+.payment .project-heading label { margin-bottom: 0; }
+#operation-project { height: var(--control); padding-block: 0; line-height: calc(var(--control) - 2px); resize: none; white-space: pre; overflow-y: hidden; }
+.work-banner, #calculator { border-radius: 16px; padding: 0 12px; }
+.work-banner { background: linear-gradient(112deg,var(--tint),var(--lavender)); }
+#work-entry { width: 100%; padding: 10px 0; text-align: left; color: var(--ink); background: transparent; white-space: normal; overflow-wrap: anywhere; }
+#work-entry > span:nth-child(2), .group-heading > :first-child, .order-line div, .extract-summary > :first-child { flex: 1; min-width: 0; }
+#work-entry .badge { background: white; }
+#work-entry > .icon { transform: rotate(-90deg); color: var(--purple); }
+#work-entry small { margin-top: 1px; font-weight: 400; color: var(--secondary); }
+#single-settlement { flex: none; padding-inline: 5px; }
+#home-output .format-row { margin: 0 0 7px; padding: 0; border: none; font-size: 13px; }
+#home-output .choices { background: var(--glass); }
+#home-output .choices button { background: transparent; }
+#home-output .choices [aria-pressed=true] { background: white; }
+#home-debits:not(:empty) { padding-bottom: 10px; display: grid; gap: 7px; }
+.home-group { display: flex; gap: 7px; align-items: center; background: white; padding: 7px; border-radius: 13px; }
+.home-group button { padding-inline: 10px; font-size: 13px; min-height: 44px; }
+.home-group .home-info { flex: 1; display: block; min-width: 0; text-align: left; background: transparent; color: var(--ink); white-space: normal; overflow-wrap: anywhere; padding: 1px 3px; }
+.home-info span { display: flex; gap: 2px 9px; flex-wrap: wrap; font-size: 15px; }
+.home-info b { color: var(--purple); }
+.home-info small { font-weight: 400; margin-top: 1px; }
+.home-info .settled, #calculator .text, #calculator h3 { color: var(--leaf); }
+#home-more { width: 100%; margin-top: -6px; }
+#home-end { flex: none; }
+#home-note { margin-top: 0; padding-bottom: 9px; }
+#calculator { background: linear-gradient(112deg,var(--mint),var(--wash)); padding-block: 4px 7px; }
+#calculator h3 { display: flex; align-items: center; gap: 6px; }
+#calculator .title { gap: 5px; flex-wrap: wrap; }
+#calculator small { flex: 1; font-size: 13px; color: #315f59; margin: 6px 0 2px; overflow-wrap: anywhere; }
+#calculator small span { display: inline-block; }
+#home-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+#home-modes button { background: white; color: #246056; font-size: 13px; padding-inline: 2px; min-height: 44px; border-radius: 11px; }
+#mode-heading { margin-bottom: 9px; }
+#smart-status { font-size: 12px; color: var(--leaf); }
+#empty-pay { width: 100%; margin-top: 12px; }
+#show-batch { flex: 1; }
+#work-modal { width: min(630px, 96vw); height: min(860px, 92dvh); }
+#work-modal header { border: 0; }
+#end-batch { color: var(--secondary); padding: 0 6px; margin-right: 0; }
+#work-tabs { flex: none; margin: 0 var(--pad) 13px; background: var(--glass); }
+#work-tabs button { min-height: 42px; font-size: 14px; background: transparent; padding-inline: 5px; }
+#work-tabs button[aria-pressed=true],#pay-modes button[aria-pressed=true] {
+    background:linear-gradient(154deg,white,var(--lens));color:var(--purple);border-color:white;
+    box-shadow:0 2px 5px rgb(var(--shade)/.1),inset 0 2px 5px #fff
+}
+#work-body { background: var(--canvas); flex: 1; padding-top: 15px; border-top: 1px solid var(--line); }
+.work-totals { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-radius: 16px; background: linear-gradient(110deg,var(--lavender),var(--wash)); padding: 15px 3px; }
+.work-totals div { text-align: center; min-width: 0; padding: 0 5px; }
+.work-totals div + div { border-left: 1px solid #ffffffab; }
+.work-totals span { display: block; font-size: 12px; color: var(--secondary); }
+.work-totals b { display: block; color: var(--ink); margin-top: 3px; font-size: 17px; }
+.work-tools { margin: 9px 0; font-size: 14px; }
+#batch-format { background: var(--glass); }
+#batch-format button { min-height: 38px; }
+#group-search { margin-bottom: 12px; background: white; }
+.debit-card, .pay-card { content-visibility: auto; contain-intrinsic-size: auto 155px; }
+#pay-modes { background: var(--glass); margin-bottom: 12px; }
+#pay-modes button { min-height: 42px; }
+#fill-pay { width: 100%; margin-top: 12px; }
+#fill-fields { margin-top: 16px; }
+#fill-fields .row { margin-top: 8px; }
+#fill-fields label { flex: 1; min-width: 0; }
+#fill-fields input { margin-top: 6px; }
+#pay-totals { background: linear-gradient(120deg,#daf4ec,#e4f3ff); grid-template-columns: 1fr 1fr 1fr 1.6fr; }
+#pay-totals b { color: #226257; }
+.work-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+#bind-list { margin-top: 12px; gap: 6px; }
+#bind-list button { justify-content: space-between; text-align: left; white-space: normal; }
+.debit-card, .pay-card { background: white; border: 1px solid var(--line); border-radius: 17px; padding: 15px; box-shadow: 0 2px 7px #3f347b05; }
+.debit-card.is-paid { background: #f6fffb; border-color: #ceebe0; }
+.is-paid .group-heading small { color: var(--leaf); }
+.group-heading b { font-size: 20px; color: var(--purple); max-width: 55%; }
+.is-paid .group-heading b, .pay-card .group-heading b { color: var(--leaf); }
+.debit-card summary { font-size: 13px; line-height: 1.55; padding: 12px 0; color: var(--secondary); }
+.order-line { padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.debit-controls { margin-top: 4px; }
+.debit-controls button { flex: auto; padding-inline: 9px; font-size: 14px; }
+.debit-controls .primary, .debit-controls .mint { flex: 2; }
+.debit-controls:empty { display: none; }
+.debit-card .warning { margin: 0 0 10px; }
+#debit-actions button { flex: 1; }
+#debit-actions button.primary { flex: 1.5; }
+#pay-actions { flex-direction: column; gap: 7px; align-items: stretch; padding-top: 6px; }
+#pay-actions .title { gap: 8px; }
+#team-equation { font-size: 14px; font-weight: 600; max-height: 75px; overflow-y: auto; }
+#copy-team { flex: none; }
+.pay-card { padding-block: 10px 14px; }
+.pay-card button { min-width: 38px; }
+.pay-card .group-heading b { font-size: 17px; }
+.pay-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.pay-tags span { font-size: 13px; padding: 3px 8px; background: var(--lavender); border-radius: 8px; color: var(--purple); }
+.pay-card:nth-child(3n+2) .pay-tags span { background: var(--peach); color: var(--copper); }
+.pay-card:nth-child(3n) .pay-tags span { background: var(--sky); color: var(--blue); }
+.pay-calc { color: var(--secondary); font-size: 14px; }
+.pay-tags:not(:empty) { margin-top: 8px; }
+#batch-text { white-space: pre-wrap; font-size: 14px; }
+#extract-order-modal .title { align-items: center; flex-wrap: wrap; gap: 6px; }
+.paste-tools { gap: 7px; }
+.paste-tools button { padding-inline: 10px; min-height: 42px; }
+#extract-auto-result .work-list { gap: 0; }
+#split-projects { margin-top: 10px; width: 100%; }
+.extract-summary { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.extract-summary > :last-child { max-width: 50%; text-align: right; }
+@media (max-width: 760px) {
+    #work-modal { width: min(100%, 560px); height: 94dvh; }
+    #work-tabs { margin-bottom: 9px; }
+    #work-body { padding: 12px; }
+    .debit-card, .pay-card { padding-inline: 13px; }
+    .work-totals b { font-size: 15px; }
+    .work-totals { padding-block: 12px; }
+    #pay-modes button { padding-inline: 4px; }
+    #batch-format button, .paste-tools button { min-height: 44px; }
+}
+@media (max-width: 420px) {
+    .paste-tools button, #debit-actions button, #extract-order-modal footer button, .debit-controls button { padding-inline: 7px; gap: 4px; font-size: 13px; }
+    .paste-tools { gap: 4px; }
+    #extract-order-modal .title { font-size: 13px; }
+    #work-entry small { font-size: 11px; }
+    .group-heading b { font-size: 17px; }
+    .debit-controls { gap: 6px; }
+}
+@media (max-width: 356px) {
+    .paste-tools .icon, .debit-controls .icon, #work-entry .badge, #calculator h3 .icon, #work-tabs .icon { display: none; }
+    .work-banner, #calculator { padding-inline: 8px; }
+    #calculator h3 { font-size: 14px; }
+    #home-modes button, #home-pay, #work-tabs button { font-size: 12px; }
+    .home-group button { padding-inline: 6px; }
+    #show-batch { padding-inline: 4px; font-size: 13px; }
+    .work-totals b { font-size: 14px; }
+}
+@media (max-height: 520px) {
+    #work-modal { height: 98dvh; max-height: 98dvh; }
+    #work-modal header, #work-modal footer { padding-block: 3px; }
+    #work-tabs { margin-bottom: 3px; }
+    #work-tabs button { min-height: 34px; }
+    #team-equation { max-height: 42px; }
+    #pay-actions { gap: 2px; }
+}
