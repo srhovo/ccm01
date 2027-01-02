@@ -2,6 +2,11 @@
   <header><h2 id="look-title">[icon:palette]装扮</h2><button data-close aria-label="取消试穿">[icon:close]</button></header>
   <div class="body stack">
     <div class="look-stage" id="look-stage" aria-label="搭配预览，使用示例数据"></div>
+    <div class="snow-pack">
+      <button id="install-snow" class="lavender">[icon:picture]导入主题包</button>
+      <input type="file" id="snow-file" hidden>
+      <small id="snow-note" role="status">导入雪夜主题包，启用两套原图。图片只保存在本机。</small>
+    </div>
     <fieldset class="look-group"><legend>页面皮肤</legend><div class="look-picks" id="page-skins"></div></fieldset>
     <fieldset class="look-group"><legend>小票样式</legend><div class="look-picks" id="slip-skins"></div></fieldset>
     <button class="text" id="paper-example" aria-haspopup="dialog">[icon:eye]看完整票面</button>
@@ -24,7 +29,7 @@
       <div class="inside">
         <div class="split"><label>花边<select data-look="edge"><option value="wave">波浪</option><option value="tooth">锯齿</option><option value="round">圆角</option></select></label>
         <label>画幅<select data-look="ratio"><option value="auto">随内容</option><option value="3:4">3 ∶ 4</option><option value="9:16">9 ∶ 16</option><option value="1:1">正方形</option></select></label></div>
-        <div class="split"><label>标题字体<select data-look="face"><option value="round">圆体</option><option value="system">系统</option><option value="serif">宋体</option></select></label>
+        <div class="split"><label>票面字体<select data-look="face"><option value="round">糯米圆体</option><option value="system">系统</option><option value="serif">宋体</option></select></label>
         <label>字号<select data-look="scale"><option value="100">标准</option><option value="115">偏大</option><option value="130">大字</option></select></label></div>
         <label class="tick"><input type="checkbox" data-look="frame">小票细边框</label>
         <label class="tick"><input type="checkbox" data-look="barcode">小票单号条码</label>
@@ -35,7 +40,7 @@
       <div class="inside">
         <p id="theme-status"></p>
         <div class="row wrap"><button id="theme-claim" class="lavender"></button><button id="theme-restore">恢复体验</button></div>
-        <small>同一浏览器的两个入口共享体验资格，页面与票面各自设置。仅做模拟，不会发起付款。</small>
+        <small>管理端和老板端分别保存本机装扮。仅做模拟，不会发起付款。</small>
       </div>
     </details>
     <p id="look-message" role="status" hidden class="warning"></p>

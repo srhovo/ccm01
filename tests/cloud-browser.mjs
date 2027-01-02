@@ -74,7 +74,9 @@ try{
     await tap(m,'[data-go=bosses]');await tap(m,account+' .select-boss');await tap(m,'#detail-invite');await tap(m,'#issue-invite');
     const invite=new URL(await m.inputValue('#share-link'));
     assert.equal(invite.origin,'https://ccm01-boss.ovosrh.workers.dev');
-    const r=await open('reader',invite.hash,320);
+    const manual=process.env.CCM01_MANUAL==='1';
+    const r=await open('reader',manual?'':invite.hash,320);
+    if(manual)await r.fill('#invitation',await m.inputValue('#share-code'));
     assert(!r.url().includes('#invite='));
     await tap(r,'#request-bind');await r.locator('#pair-words').waitFor();
     const words=await r.innerText('#pair-words');
@@ -82,7 +84,7 @@ try{
     assert((await m.innerText('#cloud-body')).includes(words));
     await tap(m,'#approve-0');await tap(m,'#chosen');
     await m.locator('#choice-modal').waitFor({state:'hidden'});
-    await tap(r,'#poll-bind');
+    if(!manual&&await r.isVisible('#poll-bind'))await tap(r,'#poll-bind');
     await r.locator('#reader-balance').waitFor();
     assert.equal(await r.innerText('#reader-balance'),'¥500.00');
     console.log('pass: approved reader sees restricted account');

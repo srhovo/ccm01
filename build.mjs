@@ -10,7 +10,7 @@ const symbols = Object.entries(iconPaths).map(([name, path]) =>
     `<symbol id="i-${name}" viewBox="0 0 24 24"><path d="${path}"/></symbol>`
 ).join('\n');
 
-const shared = ['ui','network','appearance','journal','souvenir'];
+const shared = ['ui','network','snow','appearance','journal','souvenir'];
 const entry = ['storage','data','manager','receipt','scenery','poster', ...shared,
     'live-receipt','receipt-art','receipt-designs','sharing','studio','directory','schemes',
     'matching','order-reader','batch','settlement','order-panel','workbench','orders','backup',
@@ -24,7 +24,7 @@ function render(out, template, modules, css, parts) {
     for(const [,path] of src(template).matchAll(/<link [^>]*href="(assets\/[\w.-]+)"/g)){
         if(!readFileSync(url(path)).length)throw new Error('Missing launcher icon '+path);
     }
-    const styles = [...css,'appearance','journal','souvenir'].map(name => src(name + '.css')).join('\n')
+    const styles = [...css,'names','appearance','journal','souvenir','snow'].map(name => src(name + '.css')).join('\n')
         .replaceAll('@ROUNDFONT@', inline('round.woff2','font/woff2'));
     const blocks = { styles, symbols, script, shared:src('shared.html'), ...parts };
     const html = src(template).replace(/{{(\w+)}}/g, (_, key) => {

@@ -66,7 +66,7 @@ function batchReceipt(m, g, now, clubName = m.config.clubName) {
     const projectText = complete ? m.previewProjects(g.orders, g.extras.note) : '';
     const remaining = g.problem ? g.account.remaining : m.roundMoney(g.account.remaining - g.amount);
     return makeReceipt({
-        boss:{ ...g.account, remaining }, clubName, amountInput:complete ? String(g.amount) : '',
+        boss:{ ...g.account, remaining }, mode:g.orders.every(isGiftOrder)?'gift':'consume', clubName, amountInput:complete ? String(g.amount) : '',
         vipNoteInput:g.extras.note || '', exchangeCoinInput:g.extras.coin || '', projectText, now
     });
 }

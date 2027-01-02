@@ -20,7 +20,7 @@ class Desk {
             'pref-access':()=>goInvites(),
             'pref-device':()=>onlineBuild?ownerHub():this.devices(),
             'pref-archive':()=>app.accounts.archived(),
-            'pref-reader':()=>{window.open(onlineBuild?viewerSite+'#demo':'boss.html#demo','_blank','noopener,noreferrer');},
+            'pref-reader':()=>{window.open(onlineBuild?viewerSite:'boss.html#demo','_blank','noopener,noreferrer');},
             'to-receipt':()=>this.goReceipt(),
             'start-batch':()=>this.app.work.append(),
             'last-slip':()=>app.dispatch.openLast(),
@@ -124,7 +124,7 @@ function openSampleAccess(){
             <h3>${title}</h3><p>${message}</p>
             ${step==='issued'?'<b class="pair-token">示例邀请 · 不可登录</b>':''}
             ${step==='confirm'?`<div class="pair-token">${phrase}</div>`:''}
-            <div class="kv"><span>小栗 · #027</span><b>晴雪俱乐部</b></div>
+            <div class="kv"><span>小栗 · #027</span><b>下雪俱乐部</b></div>
             ${step==='bound'||step==='confirm'?'<div class="kv"><span>申请设备</span><b>手机浏览器</b></div><div class="kv"><span>权限</span><b>本人只读</b></div>':''}
             <button class="${step==='bound'?'destructive':'primary'}" id="pair-next">${action}</button>
             ${step==='issued'?'<button id="pair-expire" class="text">模拟邀请过期</button>':''}

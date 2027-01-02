@@ -4,7 +4,7 @@ const posterSegmenter = typeof Intl.Segmenter === 'function'
         ? new Intl.Segmenter('zh', { granularity: 'grapheme' }) : null;
 function posterTools(ctx) {
     const segmenter = posterSegmenter;
-    const font = (size, weight) => weight + ' ' + size + 'px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
+    const font = (size, weight) => weight + ' ' + size + 'px "CCM Round", "CCM Names", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
     function wrap(value, width, size, weight) {
         const lines = [];
         ctx.font = font(size, weight);
@@ -48,7 +48,6 @@ function planPoster(ctx, data, theme) {
         y += leading * lines.length + gap;
     }
     add(title, 76, 114, 66, 700, theme.ink, 'left', 84);
-    add([data.dateStr + '   ' + data.timeStr], 80, horizon - 143, 34, 500, theme.ink);
     row('尊贵的 VIP 会员', data.name, { size: 54, weight: 700, color: theme.accent, gap: 12 });
     row('共同持卡人', data.coHolder, { size: 40, weight: 500, gap: 27 });
     const divider = y;
@@ -80,6 +79,7 @@ function planPoster(ctx, data, theme) {
     centered(data.clubName + '专属', 36, 700);
     centered('感谢 VIP 会员：' + data.name, 34, 500);
     centered('对 ' + data.simpleClubName + ' 的支持与厚爱', 34, 500);
+    centered(data.dateStr + '   ' + data.timeStr,34,500);
     return { elements, horizon, divider, projectTop, projectBottom, tear, bottom, height: y + 16 };
 }
 
@@ -147,6 +147,7 @@ function drawReceiptCanvas(canvas, data, style, art, photo, preview = false) {
 async function renderPoster(data, style, art = null) {
     const canvas = document.createElement('canvas');
     try {
+        await roundReady(Object.values(data||{}).join(''));
         const photo = art?.photo ? await photoFor(art.photo) : null;
         drawReceiptCanvas(canvas, data, style, art, photo);
         const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));

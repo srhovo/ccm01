@@ -23,8 +23,8 @@
     --hilite:#ffe6bd; --glass:#dcebf7; --lens:#effaff; --tab:#cfe8ff;
 }
 :root{
-    --round:"CCM Round","PingFang SC","Microsoft Yahei",sans-serif;
-    --digits:ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;
+    --round:"CCM Round","CCM Names","PingFang SC","Microsoft Yahei",sans-serif;
+    --digits:"CCM Round","CCM Names",ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;
     --nav-height:72px; --control:46px; --pad:18px; --gap:16px; --radius:23px;
     --paper-shadow:0 3px 5px rgb(var(--shade) / .05),0 9px 24px rgb(var(--shade) / .055),inset 0 0 0 1px #fff;
     font-size:100%; color-scheme:light;

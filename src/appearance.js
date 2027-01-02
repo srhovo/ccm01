@@ -1,5 +1,7 @@
 const mediaPrefersStill = matchMedia('(prefers-reduced-motion: reduce)');
 const skins = {
+    plum:{name:'紫夜醒狮',ink:'#362146',main:'#643c84',tint:'#e6dafd',wash:'#fff7fe',accent:'#b492d2',second:'#bea8ed'},
+    mallow:{name:'樱糖铃铛',ink:'#472137',main:'#923958',tint:'#fcdeeb',wash:'#fff4f3',accent:'#d593ac',second:'#e0c1eb'},
     peach:{name:'蜜桃来信',ink:'#422e3a', main:'#934960', tint:'#fce4e7',wash:'#fff5eb',accent:'#f4b88a',second:'#cde9dd'},
     bell: {name:'紫绒铃音',ink:'#3b214b', main:'#733e8e', tint:'#efdef9',wash:'#fff2fb',accent:'#d9a4ea',second:'#f7c8d8'},
     sky:  {name:'云端邮局',ink:'#183b56', main:'#245e91', tint:'#dcedff',wash:'#f2fcff',accent:'#87c4f4',second:'#fbe6bf'}
@@ -9,7 +11,8 @@ const defaults = {
     mascot:true,letterhead:true,soft:true,match:false,pageBg:false,strength:30,photo:'',color:'',
     trial:['peach','bell','sky'], returned:[]
 };
-const skinKeys = Object.keys(skins);
+const skinKeys = ['peach','bell','sky','plum','mallow'];
+themeArt.plum=themeArt.bell;themeArt.mallow=themeArt.peach;
 function getSetting(key,fallback) {
     try { return JSON.parse(localStorage.getItem('ccm01.'+key)) ?? fallback; } catch { return fallback; }
 }
@@ -30,12 +33,13 @@ function readLook(value) {
     if (validPhoto(value?.photo)) next.photo=value.photo;
     if (/^#[0-9a-f]{6}$/i.test(value?.color)) next.color=value.color;
     if (Number.isInteger(value?.strength)) next.strength=Math.max(5,Math.min(value.strength,80));
-    next.trial=skinKeys.filter(k=>k==='peach'||!Array.isArray(value?.trial)||value.trial.includes(k));
+    next.trial=skinKeys.filter(k=>isSnow(k)||k==='peach'||!Array.isArray(value?.trial)||value.trial.includes(k));
     next.returned=skinKeys.filter(k=>!next.trial.includes(k)&&value?.returned?.includes?.(k));
     for (const field of ['page','slip']) if(!next.trial.includes(next[field])) next[field]='peach';
     return next;
 }
 function motif(kind) {
+    if(isSnow(kind))kind='bell';
     const body={
         peach:'<path d="M18 13C8 8 2 15 6 23q3 7 12 9 10-2 12-9c4-8-1-16-12-10Z" fill="#ffcdc1"/><path d="M18 13Q14 7 5 7q3 8 13 6Q20 4 30 4q-2 9-12 9" fill="#a2d5b9"/><path d="M19 15q-5 5-2 10" stroke="#dc7d84"/><path d="M10 17q-2 2-1 4" stroke="#fff" stroke-width="3"/>',
         bell:'<path d="M15 13c-8-12-17 6-4 5M21 13c8-12 17 6 4 5M14 9c-3-9 11-9 8 0M12 17l6 6 6-6-6-8zM8 18l10-11 10 11-10 9z" stroke="#b75784" stroke-width="2.8"/><path d="M12 21l-3 7m15-8 3 7" stroke="#b75784"/><circle cx="9" cy="29" r="4" fill="#ffd68c"/><circle cx="27" cy="28" r="4" fill="#ffd68c"/><path d="M9 30v3m18-4v3"/>',
@@ -181,6 +185,7 @@ class Appearance {
             } catch(err){ if(run===this.pending) this.message(err.message); }
             finally { if(run===this.pending)$('save-look').disabled=this.detached||![this.draft.page,this.draft.slip].every(k=>this.draft.trial.includes(k)); }
         });
+        setupSnow(this);
         on('look-modal','dismiss',()=>{
             this.pending++; this.draft=null; this.apply(this.value); $('look-stage').replaceChildren();
             if(this.saved) document.dispatchEvent(new Event('looksaved'));
@@ -195,7 +200,7 @@ class Appearance {
         const placeholder=$('sample-ticket');
         placeholder.textContent='正在排版…';
         openDialog('sample-modal');
-        const sample={name:'小栗',club:'晴雪俱乐部',title:'陪玩 · 2 小时',ref:'DEMO-1012',
+        const sample={name:'小栗',club:'下雪俱乐部',title:'陪玩 · 2 小时',ref:'DEMO-1012',
             day:localDay(),time:'09:40',kind:'sale',delta:-15840,after:34160,originalPrice:18000,
             discountText:'8.8 折',demo:true,issuerMessage:'谢谢你来玩，下次见！'};
         try {
@@ -208,6 +213,7 @@ class Appearance {
     apply(config) {
         const root=document.documentElement;
         accentArt(root,config.page);
+        applySnow(root,config);
         root.classList.toggle('no-art',!config.mascot);
         const use=!!(config.photo&&config.pageBg);
         root.style.setProperty('--local-photo',use?'url("'+config.photo+'")':'none');
@@ -248,7 +254,7 @@ class Appearance {
             for (const b of $(id).children){
                 const k=b.dataset.wear;
                 b.setAttribute('aria-pressed',String(d[key]===k));
-                b.querySelector('small').textContent=k==='peach'?'默认免费':own(k)?'可用':'试穿';
+                b.querySelector('small').textContent=isSnow(k)?(snowImages?'原图':'水彩'):k==='peach'?'默认免费':own(k)?'可用':'试穿';
             }
         }
         const stage=$('look-stage');
@@ -266,7 +272,7 @@ class Appearance {
         if(this.detached)return this.message('别的页面已更新体验设置。请关闭后重新打开装扮。');
         this.message(locked?'当前主题为试穿状态，请在「主题体验」中免费领取。':'');
         if(locked) $('look-modal').querySelector('details:last-of-type').open=true;
-        const trial=this.offer==='peach'? 'bell':this.offer;
+        const trial=this.offer==='peach'||isSnow(this.offer)? 'bell':this.offer;
         this.target=trial;
         $('theme-status').textContent=skins[trial].name+(own(trial)?' · 已拥有本机体验':' · 可以试穿');
         $('theme-claim').textContent=own(trial)?'模拟退回':'免费体验';
@@ -296,7 +302,7 @@ class Appearance {
     }
 }
 function slipFont(value) {
-    return value==='round'?'"CCM Round","PingFang SC",sans-serif':value==='serif'?'"Songti SC","Noto Serif CJK SC",serif':'system-ui,sans-serif';
+    return value==='round'?'"CCM Round","CCM Names","PingFang SC",sans-serif':value==='serif'?'"Songti SC","Noto Serif CJK SC",serif':'system-ui,sans-serif';
 }
 // One navigator per document. Panels stay mounted so a trip to Settings
 // never replaces a pending order, list position or an unsaved design.

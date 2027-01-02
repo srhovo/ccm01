@@ -115,7 +115,7 @@ class ReceiptStudio {
     async load() {
         try { this.state = await this.store.open(); }
         catch {
-            this.error('小票方案暂时无法读取，已使用系统原版。请刷新重试，账本仍可正常使用。');
+            this.error('小票方案暂时无法读取，已使用主题小票。请刷新重试，账本仍可正常使用。');
             $('edit-ticket').disabled = true;
             $('design-list').disabled = true;
         }
@@ -124,7 +124,7 @@ class ReceiptStudio {
 
     apply() {
         const list = $('design-list');
-        list.replaceChildren(new Option('系统原版', '0'));
+        list.replaceChildren(new Option('主题小票', '0'));
         for (const item of this.state.items) list.add(new Option(item.name, item.id));
         list.value = this.state.active;
         this.sharing.applyDesign(this.current);
@@ -174,7 +174,7 @@ class ReceiptStudio {
         return this.job(async () => {
             this.state = await this.store.write(this.state, id, this.state.items);
             this.apply();
-            notify('已应用「' + (this.current?.name || '系统原版') + '」，未扣款');
+            notify('已应用「' + (this.current?.name || '主题小票') + '」，未扣款');
         });
     }
 
@@ -297,7 +297,7 @@ class ReceiptStudio {
     remove() {
         const active = this.current;
         if (!active || this.draft.id !== active.id) return;
-        confirmAction('删除「' + active.name + '」及本次编辑？将恢复系统原版，余额和历史记录保持不变。', () => this.job(async () => {
+        confirmAction('删除「' + active.name + '」及本次编辑？将恢复主题小票，余额和历史记录保持不变。', () => this.job(async () => {
             this.state = await this.store.write(this.state, 0, this.state.items.filter(item => item !== active));
             this.finish();
             this.apply();

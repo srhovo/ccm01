@@ -12,8 +12,6 @@ const PRINT_LAYERS = (() => {
         add(key + 'Title', title + ' · 标签', 108, y, 38, 'left', 324, '#625e79', false, label);
     }
     add('clubName', '团名', 76, 110, 64, 'left', 618, 'ink', true);
-    add('dateStr', '日期', 80, 196, 36, 'left', 276, 'ink', false);
-    add('timeStr', '时间', 313, 196, 36, 'left', 280, 'ink', false);
     pair('name', '会员姓名', '尊贵的 VIP 会员', 371, 54, true);
     pair('coHolder', '共同持卡人', '共同持卡人', 453, 40);
     pair('total', '总充值', 'VIP 总充值', 563);
@@ -27,6 +25,8 @@ const PRINT_LAYERS = (() => {
     add('exclusive', '落款 · 团名', 540, 1422, 37, 'center', 900, 'ink', true, '【团名】专属');
     add('thanks', '落款 · 会员', 540, 1487, 34, 'center', 900, 'ink', false, '感谢 VIP 会员：【会员】');
     add('support', '落款 · 致谢', 540, 1549, 34, 'center', 900, 'ink', false, '对 【团名简称】 的支持与厚爱');
+    add('dateStr', '日期', 494, 1602, 32, 'right', 276, 'ink', false);
+    add('timeStr', '时间', 526, 1602, 32, 'left', 280, 'ink', false);
     return layers;
 })();
 

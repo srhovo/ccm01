@@ -15,8 +15,10 @@ class Reader {
             if(page==='mine')this.renderMine();
         });
         bind({
+            'reader-demo':()=>{this.leave();$('invitation').focus();},
+            'welcome-look':()=>this.look.open(),
             'try-reader':()=>this.enter(exampleStatement()),
-            'try-bind':()=>this.waitForApproval({demo:true,words:'杏仁 · 海风',club:'晴雪俱乐部'}),
+            'try-bind':()=>this.waitForApproval({demo:true,words:'杏仁 · 海风',club:'下雪俱乐部'}),
             'poll-bind':()=>this.approval(),
             'reject-bind':()=>this.abort(),
             'reader-refresh':()=>this.refresh(),
@@ -28,6 +30,13 @@ class Reader {
             'reader-benefits':()=>this.club(),
             'my-devices':()=>this.devices(),
             'reader-exit':()=>this.exit()
+        });
+        on('invitation','input',()=>{
+            if(!this.source)return;
+            if(this.checkingInitial){this.run++;this.checkingInitial=false;}
+            $('invitation').removeAttribute('aria-invalid');
+            try {invitationCode($('invitation').value);this.entryMessage('邀请格式完整，点「申请绑定」继续。');}
+            catch(e){this.entryMessage($('invitation').value?e.message:'请粘贴俱乐部发来的完整邀请。');}
         });
         on('bind-form','submit',e=>{e.preventDefault();return this.apply();});
         on('personal-slips','click',e=>{
@@ -64,7 +73,15 @@ class Reader {
             else this.entryMessage('当前仅开放示例，未发送邀请信息。');
         }else if(fragment.has('demo')) this.enter(exampleStatement());
         else if(this.source?.pending())this.waitForApproval(this.source.pending());
-        else if(this.source)this.resume();
+        else if(this.source){this.checkingInitial=true;this.resume().finally(()=>{this.checkingInitial=false;});}
+        if(this.source)window.addEventListener('hashchange',()=>{
+            const invite=new URLSearchParams(location.hash.slice(1)).get('invite');
+            if(!invite)return;
+            history.replaceState(null,'',location.pathname);
+            if(this.busyBinding||this.checkingApproval)return;
+            this.leave();$('invitation').value=invite;
+            this.entryMessage('邀请已填入，请点「申请绑定」。');
+        });
         if(!this.source) {
             $('invitation').disabled=true;
             $('invitation').placeholder='体验版无需邀请码';
@@ -73,7 +90,11 @@ class Reader {
             $('try-reader').className='primary';
         }
     }
-    entryMessage(s){showValue('bind-info',s);}
+    entryMessage(s,error=false){
+        showValue('bind-info',s);
+        $('bind-info').classList.toggle('warn-invite',error);
+        if(error){$('invitation').setAttribute('aria-invalid','true');$('bind-info').scrollIntoView({block:'nearest'});}
+    }
     async resume(){
         const version=++this.run;
         try {
@@ -82,43 +103,100 @@ class Reader {
         }catch(e){if(version===this.run)this.entryMessage(e.status===401?'请使用俱乐部发给你的邀请。已绑定过的设备如被撤销，需要重新申请。':'连接失败，请检查网络后刷新。');}
     }
     async apply(){
-        if(!this.source)return;
-        const input=$('invitation');
-        const value=input.value.trim();
-        if(!value)return this.entryMessage('请输入完整邀请码');
+        if(!this.source||this.busyBinding)return;
+        const input=$('invitation'),button=$('request-bind');
+        let code;
+        try{code=invitationCode(input.value);}
+        catch(e){
+            if(/^CCM1-/i.test(input.value.trim()))input.value='';
+            return this.entryMessage(e.message,true);
+        }
         const version=++this.run;
-        $('request-bind').disabled=true;
+        this.checkingInitial=false;
+        this.busyBinding=input.readOnly=button.disabled=$('try-reader').disabled=true;
+        button.textContent='正在申请…';
+        this.entryMessage('正在连接俱乐部，请稍候。');
         try{
-            const pending=await this.source.request(value);
-            if(version===this.run)this.waitForApproval(pending);
-        }catch(e){if(version===this.run)this.entryMessage(e.message||'请联系派单重新邀请。');}
-        finally{input.value='';$('request-bind').disabled=false;}
+            const pending=await this.source.request(code);
+            if(version===this.run){input.value='';this.waitForApproval(pending);}
+        }catch(e){
+            if(version===this.run)this.entryMessage(e.message||'未能发出申请，请稍后重试。',true);
+        }finally{
+            this.busyBinding=input.readOnly=button.disabled=$('try-reader').disabled=false;
+            button.textContent='申请绑定';
+        }
+    }
+    scheduleApproval(){
+        clearTimeout(this.pollTimer);
+        const p=this.pending;
+        if(!p||p.demo)return;
+        this.pollTimer=setTimeout(()=>{
+            if(document.hidden)return this.scheduleApproval();
+            this.approval(true);
+        },this.polls<7?3800:10000);
     }
     waitForApproval(pending){
-        this.pending=pending;
+        this.pending=pending;this.polls=0;
         $('bind-entry').hidden=true;$('bind-pending').hidden=false;
         showValue('pair-brief',pending.club+(pending.demo?' · 流程演示':''));
         showValue('pair-words',pending.words);
+        showValue('bind-progress',pending.demo?'演示申请，无需联网。':'已发出申请，正在等待派单确认。');
         showValue('poll-bind',pending.demo?'模拟对方确认':'查看确认结果');
         $('poll-bind').focus();
+        this.scheduleApproval();
     }
-    async approval(){
+    async approval(quiet=false){
         const p=this.pending;
-        if(!p)return;
+        if(!p||this.checkingApproval)return;
         if(p.demo)return this.enter(exampleStatement());
+        clearTimeout(this.pollTimer);
         const version=++this.run;
-        let reply;
-        try {reply=await this.source.status(p.id);}
-        catch {if(version===this.run)notify('暂时无法查询确认结果，请稍后重试',true);return;}
-        if(version!==this.run)return;
-        if(reply.state==='approved')return this.resume();
-        if(reply.state==='pending')return notify('仍在等待确认');
-        this.leave();this.entryMessage('申请已结束，请联系俱乐部重新发码。');
+        this.polls++;
+        this.checkingApproval=$('poll-bind').disabled=$('reject-bind').disabled=true;
+        if(!quiet)showValue('bind-progress','正在查看确认结果…');
+        try{
+            const reply=await this.source.status(p.id);
+            if(version!==this.run)return;
+            if(reply.state==='approved')this.approvedId=p.id;
+            if(reply.state==='approved'||this.approvedId===p.id){
+                // Status can be consumed once. A lost response may still have set the session cookie.
+                showValue('bind-progress','正在核对授权…');
+                try{
+                    const data=await this.source.statement();
+                    if(version===this.run)this.enter(data);
+                }catch(error){
+                    if(version!==this.run)return;
+                    if(![401,403].includes(error.status))throw error;
+                    this.leave();
+                    this.entryMessage(reply.state==='approved'?'浏览器未保存登录状态。请使用允许 Cookie 的系统浏览器重新申请。':
+                        '申请已结束或会话丢失。请留在同一浏览器里，联系派单重新发邀请。',true);
+                }
+                return;
+            }
+            if(reply.state!=='pending'){
+                this.leave();
+                this.entryMessage('申请已过期、被拒绝或会话已失效。请在同一浏览器中使用新邀请。',true);
+                return;
+            }
+            showValue('bind-progress',quiet?'仍在等待确认，确认后会自动打开。':'暂未确认，请让派单点「查看申请」核对数字。');
+        }catch{
+            if(version===this.run)showValue('bind-progress','连接中断，正在重试。请不要重复申请。');
+        }finally{
+            this.checkingApproval=$('poll-bind').disabled=$('reject-bind').disabled=false;
+            if(this.pending===p)this.scheduleApproval();
+        }
     }
     async abort(){
+        if(this.checkingApproval)return;
+        clearTimeout(this.pollTimer);
         const p=this.pending;
-        if(p&&!p.demo)await this.source.cancel(p.id);
-        this.leave();
+        if(p&&!p.demo) {
+            $('poll-bind').disabled=$('reject-bind').disabled=true;
+            try{await this.source.cancel(p.id);}
+            catch{this.scheduleApproval();showValue('bind-progress','未能取消，请联网后再试。');return;}
+            finally{$('poll-bind').disabled=$('reject-bind').disabled=false;}
+        }
+        this.leave();this.entryMessage('申请已取消，请使用新的邀请。');
     }
     warn(message=''){
         $('reader-state').hidden=!message;
@@ -148,6 +226,7 @@ class Reader {
         this.statement=data;
         this.warn();
         $('reader-demo').hidden=!data.demo;
+        showValue('reader-demo',this.source?'示例 · 去绑定':'示例');
         showValue('reader-club',data.club);
         showValue('reader-name',data.name);
         showValue('reader-discount',data.discountText||'原价');
@@ -271,7 +350,7 @@ class Reader {
         },{danger:true});
     }
     leave(){
-        this.run++;this.pending=null;this.source?.forget();
+        clearTimeout(this.pollTimer);this.run++;this.pending=null;this.source?.forget();
         while(dialogs.length)closeDialog();
         this.statement=null;this.ticketRows=[];this.journal.set([]);this.journal.reset();
         $('reader-shell').hidden=true;

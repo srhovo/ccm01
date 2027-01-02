@@ -46,7 +46,7 @@ function newOwnerKey(rotate){
     const key='CCM1-'+randomCode(32);
     cloudPanel(rotate?'重置管理密钥':'保存你的管理密钥',`
         ${rotate?'<p class="warning">确认后旧密钥和其他管理设备会失效。本设备与已授权的老板端保持登录。</p>':
-        '<label>俱乐部名称<input id="create-club" value="晴雪俱乐部" maxlength="120"></label>'}
+        '<label>俱乐部名称<input id="create-club" value="下雪俱乐部" maxlength="120"></label>'}
         <label>只在这里显示一次<textarea id="new-key" rows="3" readonly spellcheck="false">${key}</textarea></label>
         <button class="lavender" id="copy-key">复制管理密钥</button>
         <p>请存入密码管理器。所有设备退出后，如果密钥丢失，将无法找回在线账本。</p>
@@ -132,16 +132,21 @@ async function accessFor(boss){
         action('issue-invite',async()=>{
             const r=await store.call('invite',{aid});
             const url=viewerSite+'#invite='+r.code;
+            const grouped=r.code.match(/.{8}/g).join('-').toUpperCase();
             cloudPanel('只发给这位老板',target+'<p>链接仅可使用一次，10 分钟后失效。收到申请后，请从原来的联系方式核对六位数字。</p>'+
                 '<label>专属邀请链接<textarea readonly rows="3" id="share-link">'+escapeHTML(url)+'</textarea></label>'+
-                '<button class="primary" id="copy-link">复制邀请链接</button><button id="see-claims">查看申请</button>');
+                '<button class="primary" id="copy-link">复制邀请链接</button>'+
+                '<details class="fold"><summary>对方打不开链接？复制邀请码</summary><div class="inside">'+
+                '<label>一次性邀请码<textarea readonly rows="3" id="share-code">'+grouped+'</textarea></label>'+
+                '<button id="copy-code">复制邀请码</button></div></details><button id="see-claims">查看申请</button>');
             action('copy-link',async()=>{if(await copyText(url))notify('链接已复制，请只发给本人');else $('share-link').select();});
+            action('copy-code',async()=>{if(await copyText(grouped))notify('邀请码已复制，和链接共用一次机会');else $('share-code').select();});
             action('see-claims',reload);
         });
         invites.forEach((v,i)=>{
             const decide=async approve=>{await store.call('decision',{aid,id:v.id,approve});await reload();};
             if(v.state==='pending')action('approve-'+i,()=>confirmSheet('核对首次绑定',target+kv('申请设备',v.device)+
-                kv('核对数字',v.words,true)+'<p>只在与老板本人核对一致后同意。请对方随后点「查看确认结果」。</p>','核对一致并同意',()=>decide(true)));
+                kv('核对数字',v.words,true)+'<p>只在与老板本人核对一致后同意。对方保持页面打开即可自动进入。</p>','核对一致并同意',()=>decide(true)));
             action('decline-'+i,()=>decide(false));
         });
     }

@@ -29,6 +29,10 @@ for(const role of ['manager','reader']){
         const path='assets/'+prefix+'-'+tag+'.png';
         copyFileSync(join(root,path),join(dir,path));
     }
+    for(let i=0;i<8;i++){
+        const path='assets/round-'+i+'.woff2';
+        copyFileSync(join(root,path),join(dir,path));
+    }
     const html=read(reader?'boss.html':'index.html').replace('<html lang="zh-CN"','<html data-online="1" lang="zh-CN"')
         .replace('</head>', '<link rel="manifest" href="/app.webmanifest">\n</head>');
     writeFileSync(join(dir,'index.html'),html);
@@ -41,7 +45,7 @@ for(const role of ['manager','reader']){
     const hash=(v,enc='hex')=>createHash('sha256').update(v).digest(enc);
     const stamp=hash(html+read('worker/offline.js')).slice(0,16);
     const script=html.match(/<script>([\s\S]+?)<\/script>/)[1];
-    const csp="default-src 'none'; script-src 'sha256-"+hash(script,'base64')+"'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; media-src blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'";
+    const csp="default-src 'none'; script-src 'sha256-"+hash(script,'base64')+"'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'";
     const headers={
         'Content-Security-Policy':csp,'Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff',
         'X-Frame-Options':'DENY','Cache-Control':'no-cache','X-Robots-Tag':'noindex, nofollow, noarchive',

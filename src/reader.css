@@ -97,7 +97,7 @@
     #reader-welcome.frame {padding-top:0}
 }
 .balance-card,.range-strip {container-type:inline-size}
-@container (max-width:17rem) {
+@container (max-width:15.8rem) {
     .balance-card .hero-art,.balance-card .hero-star,.balance-card .cloud-trail {display:none}
     .balance-card>*:not(.hero-art,.hero-star,.cloud-trail) {width:100%}
     .balance-card #reader-balance {font-size:min(2.25rem,20cqi)}

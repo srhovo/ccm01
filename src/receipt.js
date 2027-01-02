@@ -8,7 +8,7 @@ function makeReceipt({ boss, clubName, mode, amountInput, vipNoteInput, exchange
     const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
     return Object.freeze({
         clubName, simpleClubName, dateStr, timeStr, vipNoteInput, exchangeCoinInput, projectText,
-        name: boss.name,
+        gift:mode==='gift'?'礼物':'',name: boss.name,
         coHolder: boss.coHolder,
         total: boss.totalRecharge?.toFixed(precision) ?? '',
         recharge: amountInput && mode === 'recharge' ? amountInput : '',

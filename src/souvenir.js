@@ -34,7 +34,6 @@ function paperModel(item,masked=false) {
     }else if(event.discountText)list('折扣',event.discountText);
     else if(event.byOrder)list('计费方式','按订单总价');
     const debit=event.delta<0;
-    list('交易时间',date||'未记录');
     const changed=event.updates?.length;
     if(changed)list(debit?'原单扣款':'原单充值',yuan(event.delta,true),true);
     if(!masked&&event.after!=null)list(debit?'扣后余额':'当时余额',yuan(event.after));
@@ -53,10 +52,10 @@ function paperModel(item,masked=false) {
     if(changed)unit=event.kind==='deposit'?'实际充值':'实际消费';
     const amount=event.kind==='info'?'':(debit&&['sale','gift'].includes(event.kind)&&net!=null?yuan(-net):yuan(net,event.kind!=='deposit'));
     return {title:names[event.kind]||'交易明细',club:event.club,amount,lines,unit,state:event.status,
-        ref:masked?null:event.ref,foot:event.issuerMessage||'谢谢你的支持，期待下次见',demo:event.demo};
+        stamp:date||'',ref:masked?null:event.ref,foot:event.issuerMessage||'谢谢你的支持，期待下次见',demo:event.demo};
 }
 function slipText(m) {
-    return [m.club,m.title+(m.demo?' · 示例':''),m.state,m.unit+'  '+m.amount,...m.lines.map(([key,val])=>key+'　'+val),m.foot].filter(Boolean).join('\n');
+    return [m.club,m.title+(m.demo?' · 示例':''),m.state,m.unit+'  '+m.amount,...m.lines.map(([key,val])=>key+'　'+val),m.foot,m.stamp].filter(Boolean).join('\n');
 }
 // Code 39 for visible receipt identifiers only. An invitation, device ID or
 // authorisation token is never used as a barcode or encoded in the exported file.
@@ -111,12 +110,13 @@ async function paintSouvenir(model,d) {
     const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
     if(!ctx)throw new Error('当前设备无法绘图，可以复制文字');
     const skin=skins[d.slip],titleFace=slipFont(d.face),f=Number(d.scale)/100;
-    const sans='"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
-    const digits='-apple-system,"Segoe UI",system-ui,sans-serif';
-    const [art,bg]=await Promise.all([
+    const sans=titleFace,digits=slipFont('round');
+    const spec=d.letterhead&&snowImages&&snowStyles[d.slip];
+    const [art,bg,tail]=await Promise.all([
         d.letterhead?decodeAsset(themeArt[d.slip]).catch(()=>null):null,
         d.photo?decodeAsset(d.photo).catch(()=>null):null,
-        document.fonts?.load('600 20px '+slipFont('round'),'消费小票').catch(()=>null)
+        spec?decodeAsset(snowImages[spec.foot]).catch(()=>null):null,
+        roundReady(slipText(model))
     ]);
     const draw=[],width=384,x1=43,x2=341;
     const paint=(v,x,y,size,color=skin.ink,bold=500,align='left',font=sans)=>draw.push(c=>{
@@ -132,7 +132,8 @@ async function paintSouvenir(model,d) {
         c.save();c.strokeStyle=skin.accent;c.setLineDash([3,5]);c.beginPath();c.moveTo(x1,y);c.lineTo(x2,y);c.stroke();c.restore();
         for(const x of [27,357]){c.fillStyle=skin.tint;c.beginPath();c.arc(x,y,6.2,0,Math.PI*2);c.fill();}
     });
-    let y=art?146:62;
+    const snow=Boolean(spec&&art);
+    let y=snow?182:art?146:62;
     y=center(model.club||'俱乐部',y+4,19*f);
     y=center(model.title+(model.demo?' · 示例':''),y-2,13*f,550,skin.main,sans);
     if(model.state)y=center(model.state,y,13*f,600,skin.main,sans);
@@ -173,7 +174,10 @@ async function paintSouvenir(model,d) {
         });
         y+=44;
     }
-    y=center(model.foot,y,14*f,600,skin.main,titleFace);
+    const bottom=y-24;
+    y=center(model.foot,y+3,14*f,600,skin.main,titleFace,snow?187:286);
+    if(model.stamp)y=center(model.stamp,y+4,13*f,500,skin.main,digits,snow?190:282);
+    if(snow)y=Math.max(y,bottom+86);
     const desired=({'1:1':384,'3:4':512,'9:16':683})[d.ratio]||0;
     let height=Math.ceil(y+27);
     let pageWidth=width;
@@ -208,7 +212,13 @@ async function paintSouvenir(model,d) {
         for(let i=0;i<4;i++){const a=i*Math.PI/2-Math.PI/2;ctx.quadraticCurveTo(x+Math.cos(a+.785)*r*.32,y+Math.sin(a+.785)*r*.32,x+Math.cos(a+Math.PI/2)*r,y+Math.sin(a+Math.PI/2)*r);}
         ctx.fill();
     };
-    if(art) {
+    if(snow){
+        snowPaper(ctx,art,tail,d,skin,y,bottom);
+        for(const side of [-1,1]){
+            star(192+side*110,87,5);star(192+side*121,71,2.4);
+            star(192+side*94,131,2.6);
+        }
+    }else if(art) {
         ctx.drawImage(art,141,29,102,102);
         for(const side of [-1,1]){
             star(192+side*75,87,6);star(192+side*92,69,3);star(192+side*109,95,2.8);
@@ -302,6 +312,7 @@ class Souvenir {
             $('slip-ops').append(b);
         }
         try{
+            await this.look.artReady;
             const canvas=await paintSouvenir(m,masked?{...this.look.value,photo:'',color:''}:this.look.value);
             const blob=await pngFor(canvas);
             if(revision!==this.generation)return;

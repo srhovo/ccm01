@@ -6,7 +6,7 @@ class CardData {
         this.currentBoss = null;
         this.lastImportError = '';
         this.config = {
-            clubName: "𝑺𝒆𝒆·𝑪𝑳𝑼𝑩",
+            clubName: "下雪俱乐部",
             autoLock: false,
             locked: false,
             separatorSettings: {

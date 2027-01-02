@@ -34,6 +34,7 @@ class ClubCardApp {
         await this.studio.load();
         this.live = new LiveReceipt(this);
         this.look = new Appearance('manager');
+        this.sharing.connect(this.look);
         this.slip = new Souvenir(this.look);
         this.accounts = new Accounts(this);
         this.dispatch = new Dispatch(this);

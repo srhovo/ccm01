@@ -2,7 +2,7 @@
 // A signed-in implementation must return the server's restricted projection,
 // never a list of accounts for the reader to filter on the device.
 function exampleStatement(){
-    const common={demo:true,club:'晴雪俱乐部',account:27,name:'小栗',discountText:'8.8 折',issuerMessage:'谢谢你来玩，下次见！'};
+    const common={demo:true,club:'下雪俱乐部',account:27,name:'小栗',discountText:'8.8 折',issuerMessage:'谢谢你来玩，下次见！'};
     let balance=0;
     const entries=[];
     function posted(days,time,kind,title,delta,fields={}) {

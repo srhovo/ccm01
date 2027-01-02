@@ -37,8 +37,8 @@ export async function localServers(db,hooks){
                     return res.end(await reply.text());
                 }
                 const file=url.pathname==='/'?'index.html':url.pathname.slice(1);
-                if(!/^(index\.html|sw\.js|app\.webmanifest|assets\/[\w-]+\.png)$/.test(file)){res.writeHead(404);return res.end();}
-                const mime=file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.js')?'application/javascript':file.endsWith('png')?'image/png':'application/manifest+json';
+                if(!/^(index\.html|sw\.js|app\.webmanifest|assets\/[\w-]+\.(png|woff2))$/.test(file)){res.writeHead(404);return res.end();}
+                const mime=file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.js')?'application/javascript':file.endsWith('woff2')?'font/woff2':file.endsWith('png')?'image/png':'application/manifest+json';
                 res.writeHead(200,{...policy,'Content-Type':mime});res.end(readFileSync(join(folder,file)));
             }catch(e){console.error('loopback error',e.message);res.destroy();}
         });

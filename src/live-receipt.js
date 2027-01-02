@@ -81,7 +81,7 @@ class LiveReceipt {
                 } else caption = '余额不足 · 未扣款';
             }
             data = makeReceipt({
-                boss, clubName, mode, amountInput:wrong ? '' : projects.length&&!$('legacy-rounding').checked ? value?.toFixed(2) : amount, projectText,
+                boss, clubName, mode:app.dispatch?.mode==='gift'?'gift':mode, amountInput:wrong ? '' : projects.length&&!$('legacy-rounding').checked ? value?.toFixed(2) : amount, projectText,
                 vipNoteInput:$('vip-note').value, exchangeCoinInput:$('exchange-coin').value, now
             });
         }

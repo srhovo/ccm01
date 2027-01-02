@@ -74,9 +74,9 @@ async function testStudio(p) {
     await p.mouse.up();
     assert.equal(await p.inputValue('#print-layer'), 'timeStr');
     const moved = Number(await p.inputValue('#print-x'));
-    assert.ok(moved > 410);
+    assert.ok(moved > 526);
     await p.click('#undo-art');
-    assert.equal(await p.inputValue('#print-x'), '313');
+    assert.equal(await p.inputValue('#print-x'), '526');
     await range(p, 'print-size', 52);
     await range(p, 'print-color', '#234560');
     await range(p, 'print-x', moved);
@@ -131,7 +131,8 @@ async function testStudio(p) {
     await p.click('#chosen');
     await p.waitForFunction(() => window.imageBytes && !app.manager.busy);
     const [w,h,r,g,b] = await p.evaluate(() => window.imageBytes);
-    assert.deepEqual([w,h],[1080,1640]);
+    assert.equal(w,1080);
+    assert.ok(h>=1640 && h<1800,'footer fits extended paper');
     assert.ok(g > r && b > r);
     assert.match(await p.textContent('#card-content'), /雪夜 小1[\s\S]*158\.4/);
     assert.doesNotMatch(await p.textContent('#card-content'), /嘟嘟|小澈/);

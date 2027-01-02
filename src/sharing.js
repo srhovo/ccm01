@@ -29,14 +29,7 @@ class ReceiptSharing {
             if (!button) return;
             this.setFormat(button.dataset.format);
         });
-        on('picture-style', 'click', e => {
-            const button = e.target.closest('[data-style]');
-            if (!button || button.dataset.style === this.style) return;
-            this.style = button.dataset.style;
-            rememberChoice('style', this.style);
-            this.updateChoices();
-            this.show('', this.showingDraft);
-        });
+        on('picture-look','click',()=>this.look?.open('slip'));
         bind({
             'copy-print': () => this.copyCurrentImage(),
             'thumbnail': () => this.show('', !!this.live),
@@ -48,6 +41,25 @@ class ReceiptSharing {
         on('picture-modal', 'dismiss', () => this.release());
     }
 
+    connect(look) {
+        this.look=look;
+        const changed=()=>{
+            this.cache=null;
+            this.display();
+            if($('picture-modal').open)this.show('',this.showingDraft);
+        };
+        document.addEventListener('looksaved',changed);
+        look.artReady.then(changed);
+    }
+    async paper(data,draft=false) {
+        await this.look?.artReady;
+        const d=data||this.sample();
+        if(this.design?.art)return renderPoster(d,this.style,this.design.art);
+        const cv=await paintSouvenir(dispatchPaper(d,draft),this.look?.value||defaults);
+        try{return await pngFor(cv);}
+        finally{cv.width=cv.height=0;}
+    }
+
     setFormat(format) {
         this.format = format;
         rememberChoice('format', format);
@@ -56,7 +68,7 @@ class ReceiptSharing {
     }
 
     sample() {
-        const clubName = $('club-label').textContent || '星雪俱乐部';
+        const clubName = $('club-label').textContent || '下雪俱乐部';
         return { clubName, simpleClubName:clubName.split('·')[0] || clubName, name:'小雪', coHolder:'无',
             total:'500', recharge:'', expense:'132', projectText:'\n🪻下雪 小澈1h40min手瓦 132',
             vipNoteInput:'周末愉快', exchangeCoinInput:'20 币', balance:'368', dateStr:'2026.12.22', timeStr:'18:26' };
@@ -90,9 +102,6 @@ class ReceiptSharing {
     updateChoices() {
         for (const button of $('copy-format').children) {
             button.setAttribute('aria-pressed', button.dataset.format === this.format);
-        }
-        for (const button of $('picture-style').children) {
-            button.setAttribute('aria-pressed', button.dataset.style === this.style);
         }
         const image = this.format === 'image';
         $('copy-print').hidden = !image;
@@ -206,6 +215,18 @@ class ReceiptSharing {
     async drawLive(version) {
         const art = this.design?.art;
         try {
+            const snapshot=this.live;
+            await this.look?.artReady;
+            if(!art){
+                const cv=await paintSouvenir(dispatchPaper(snapshot,true),this.look?.value||defaults);
+                if(version!==this.frameVersion||this.live!==snapshot||this.format!=='image'||$('receipt-ticket').hidden)return;
+                cv.setAttribute('role','img');
+                cv.setAttribute('aria-label',$('card-content').textContent);
+                $('thumbnail').replaceChildren(cv);
+                this.liveCanvas=cv;$('card-content').hidden=true;$('thumbnail').hidden=false;
+                return;
+            }
+            await roundReady(Object.values(snapshot||{}).join(''));
             const photo = art?.photo ? await photoFor(art.photo) : null;
             if (version !== this.frameVersion || !this.live || this.format !== 'image' || $('receipt-ticket').hidden) return;
             const canvas = this.liveCanvas ||= document.createElement('canvas');
@@ -224,7 +245,7 @@ class ReceiptSharing {
     // Keep only the last requested render. Never splice live inputs into a retry.
     image() {
         if (this.cache?.style !== this.style) {
-            const task = renderPoster(this.receipt || this.sample(), this.style, this.design?.art);
+            const task = this.paper(this.receipt || this.sample());
             this.cache = { style: this.style, task };
             task.catch(() => {
                 if (this.cache?.task === task) this.cache = null;
@@ -267,7 +288,7 @@ class ReceiptSharing {
         this.hint('正在生成图片…');
         openDialog('picture-modal');
         try {
-            const blob = await (sample ? renderPoster(data, this.style, this.design?.art) : this.image());
+            const blob = await (sample ? this.paper(data,true) : this.image());
             if (revision !== this.revision) return;
             this.url = URL.createObjectURL(blob);
             preview.src = this.url;
@@ -359,4 +380,18 @@ class ReceiptSharing {
             await this.show(hint);
         }
     }
+}
+
+// Convert the settled snapshot, never the currently selected account. Manual
+// template values (including legacy integer display) are preserved exactly.
+function dispatchPaper(d,draft){
+    const deposit=!!d.recharge, amount=d.recharge||d.expense;
+    const money=v=>v===''||v==null?'':'¥'+v;
+    const lines=[['会员',d.name],['共同持卡人',d.coHolder],['累计充值',money(d.total)],
+        ['项目',d.projectText?.trim()],['VIP 存单',d.vipNoteInput],['兑换币',d.exchangeCoinInput],
+        [deposit?'当时余额':'剩余金额',money(d.balance),true]].filter(x=>x[1]);
+    return {club:d.clubName,title:deposit?'充值小票':d.gift?'礼物小票':amount?'消费小票':'会员卡',
+        unit:deposit?'本次充值':amount?'本次扣款':'会员资料',amount:money(amount),lines,
+        state:draft?'排版预览 · 未入账':null,foot:'谢谢你的支持，期待下次见',
+        stamp:[d.dateStr,d.timeStr].filter(Boolean).join('  ')};
 }

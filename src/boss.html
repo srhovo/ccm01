@@ -21,18 +21,20 @@
     <section class="panel stack" id="bind-entry">
         <h1><span data-charm></span>查看我的账单</h1>
         <p>输入俱乐部发来的专属邀请码，首次使用需要对方确认这台设备。仅供虚构账本测试。</p>
-        <form id="bind-form" class="stack">
-            <label>一次性邀请链接或邀请码<input id="invitation" type="text" placeholder="输入或粘贴完整邀请" maxlength="256" autocapitalize="off" autocomplete="off" spellcheck="false" required></label>
+        <form id="bind-form" class="stack" novalidate>
+            <label>一次性邀请链接或邀请码<input id="invitation" type="text" placeholder="输入或粘贴完整邀请" aria-describedby="bind-info" maxlength="512" autocapitalize="off" autocomplete="off" spellcheck="false" required></label>
             <button class="primary" id="request-bind" type="submit">申请绑定</button>
         </form>
         <small id="bind-info" role="status">换手机或邀请失效，请联系原派单重新发码。</small>
         <button id="try-reader" class="lavender">[icon:eye]体验示例账单</button>
+        <button id="welcome-look" class="text snow-link">[icon:palette]装扮与导入主题</button>
         <button id="try-bind" class="text">试走首次绑定流程</button>
     </section>
     <section class="panel stack" id="bind-pending" hidden>
         <h1 class="sprig">等待俱乐部确认</h1>
         <p id="pair-brief"></p><strong class="pair-words" id="pair-words"></strong>
-        <p>请和原来的联系人核对这组词。确认前，账目保持隐藏。</p>
+        <p>请和派单核对上方六位数字，确认后将自动打开你的账单。</p>
+        <small id="bind-progress" role="status"></small>
         <button id="poll-bind" class="primary">查看确认结果</button>
         <button id="reject-bind">取消申请</button>
     </section>
@@ -41,7 +43,7 @@
 <div id="reader-shell" hidden>
     <header class="topbar"><div class="frame bar">
         <h1><span data-charm></span><span class="sprig" id="reader-club"></span></h1>
-        <span class="demo-chip" id="reader-demo" hidden>示例</span>
+        <button class="demo-chip" id="reader-demo" hidden>去绑定</button>
         <button class="round-button" id="reader-refresh" aria-label="刷新账单">[icon:refresh]</button>
     </div></header>
     <main class="frame">

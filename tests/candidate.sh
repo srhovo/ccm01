@@ -34,6 +34,7 @@ check studio node tests/studio.cjs
 check studio-offline node tests/studio-offline.cjs
 check pwa node tests/pwa.mjs
 check ui node tests/ui-smoke.cjs
+check winter node tests/winter.mjs
 check cloud-browser node tests/cloud-browser.mjs
 check webkit-ui env ONLY=reader BROWSER=webkit BROWSER_BIN="${WEBKIT_BIN:-}" node tests/ui-smoke.cjs
 check webkit-cloud env BROWSER=webkit BROWSER_BIN="${WEBKIT_BIN:-}" node tests/cloud-browser.mjs
